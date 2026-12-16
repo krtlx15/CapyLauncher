@@ -10,7 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Zip ac
-        run: unzip -q CapyLauncher_v2.zip -d proje
+        run: unzip -q "$(ls *.zip | head -n 1)" -d proje
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
