@@ -127,6 +127,10 @@ private const val TAG = "MainActivity"
 
 @AndroidEntryPoint
 class MainActivity : BaseAppCompatActivity() {
+    /** true = Capy arayuzu, false = motorun kendi (Zalith) ekranlari */
+    private var capyMode by androidx.compose.runtime.mutableStateOf(true)
+    private val capyState by lazy { com.capy.launcher.AppState(applicationContext) }
+
     override fun isIgnoreNotch(): Boolean = LauncherSettings.launcherFullScreen.getValue()
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
@@ -334,6 +338,17 @@ class MainActivity : BaseAppCompatActivity() {
             containsChinese = isChinese(this@MainActivity)
         )
 
+        com.capy.launcher.CapyBridge.play = { launchGameViewModel.tryLaunch() }
+        com.capy.launcher.CapyBridge.openEngine = { target ->
+            capyMode = false
+            when (target) {
+                "accounts" -> screenBackStackModel.mainScreen.navigateTo(NestedNavKey.AccountManager(), useClassEquality = true)
+                "settings" -> screenBackStackModel.mainScreen.navigateTo(NestedNavKey.Settings(), useClassEquality = true)
+                "download" -> screenBackStackModel.mainScreen.navigateTo(NestedNavKey.Download(), useClassEquality = true)
+                "versions" -> screenBackStackModel.mainScreen.navigateTo(NormalNavKey.VersionsManager, useClassEquality = true)
+                else -> screenBackStackModel.mainScreen.clearWith(NormalNavKey.LauncherMain)
+            }
+        }
         setContent {
             ZalithLauncherTheme(
                 backgroundViewModel = backgroundViewModel,
@@ -351,15 +366,23 @@ class MainActivity : BaseAppCompatActivity() {
                         viewModel = backgroundViewModel
                     )
 
-                    MainScreen(
-                        screenBackStackModel = screenBackStackModel,
-                        eventViewModel = eventViewModel,
-                        modpackImportViewModel = modpackImportViewModel,
-                        modifyVersionViewModel = modifyVersionViewModel,
-                        submitError = {
-                            errorViewModel.showError(it)
-                        }
-                    )
+                    if (capyMode) {
+                        com.capy.launcher.CapyApp(capyState)
+                    } else {
+                        androidx.activity.compose.BackHandler(
+                            enabled = screenBackStackModel.mainScreen.currentKey is NormalNavKey.LauncherMain ||
+                                screenBackStackModel.mainScreen.currentKey == null
+                        ) { capyMode = true }
+                        MainScreen(
+                            screenBackStackModel = screenBackStackModel,
+                            eventViewModel = eventViewModel,
+                            modpackImportViewModel = modpackImportViewModel,
+                            modifyVersionViewModel = modifyVersionViewModel,
+                            submitError = {
+                                errorViewModel.showError(it)
+                            }
+                        )
+                    }
 
                     //节日彩蛋效果层
                     FestivalEffects(
