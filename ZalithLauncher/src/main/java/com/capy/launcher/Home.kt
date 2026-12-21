@@ -67,7 +67,7 @@ fun toast(ctx: android.content.Context, msg: String) {
 fun openGameDir(ctx: android.content.Context, st: AppState) {
     try {
         st.ensureDirs()
-        val uri = DocumentsContract.buildDocumentUri(CapyDocumentsProvider.AUTH, st.gameDir().absolutePath)
+        val uri = DocumentsContract.buildDocumentUri(ctx.packageName + ".document.provider", com.movtery.zalithlauncher.game.path.getGameHome())
         val i = Intent(Intent.ACTION_VIEW)
         i.setDataAndType(uri, "vnd.android.document/directory")
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
