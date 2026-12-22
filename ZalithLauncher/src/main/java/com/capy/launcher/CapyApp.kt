@@ -68,7 +68,6 @@ fun CapyApp(st: AppState) {
                 when (r) {
                     "accounts" -> CapyBridge.openEngine("accounts")
                     "settings", "control" -> CapyBridge.openEngine("settings")
-                    "newinstance" -> CapyBridge.openEngine("download")
                     "instance" -> CapyBridge.openEngine("versions")
                     "loading" -> CapyBridge.play()
                     else -> stack = stack + r

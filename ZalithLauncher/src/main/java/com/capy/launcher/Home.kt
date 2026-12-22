@@ -43,6 +43,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -371,7 +372,9 @@ fun NewInstanceScreen(st: AppState, nav: Nav) {
     }
     Shell("", "Yeni instance", "Yükleyici ve sürüm seç", true, nav, st) {
         val l = loader
-        if (l == null) {
+        if (CapyInstall.busy() || CapyInstall.error != null || CapyInstall.doneName != null) {
+            InstallPanel(nav)
+        } else if (l == null) {
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Ne kurmak istiyorsun?", color = C.mute, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 for (row in loaders.chunked(3)) {
@@ -438,14 +441,65 @@ fun NewInstanceScreen(st: AppState, nav: Nav) {
                     Label("Instance adı")
                     CapyField(iname, { iname = it.take(24) }, l + " " + ver, Modifier.fillMaxWidth())
                     Spacer(Modifier.weight(1f))
-                    CapyBtn("Kur", Modifier.fillMaxWidth(), primary = true, enabled = ver.isNotBlank(), fontSize = 16) {
-                        val nm = iname.ifBlank { l + " " + ver }
-                        st.addInstance(Inst(nm, ver, l))
-                        toast(ctx, "Instance oluşturuldu. Klasörleri oyun açılınca oluşur.")
-                        nav.home()
+                    CapyBtn("Kur", Modifier.fillMaxWidth(), primary = true, enabled = ver.isNotBlank() && !CapyInstall.busy(), fontSize = 16) {
+                        if (l == "OptiFine") {
+                            toast(ctx, "OptiFine kurulumu henüz yok. Vanilla veya Fabric seç.")
+                        } else {
+                            CapyInstall.start(ctx, iname.ifBlank { l + " " + ver }, ver, l)
+                        }
                     }
                     CapyBtn("Geri", Modifier.fillMaxWidth(), fontSize = 14) { loader = null }
                 }
+            }
+        }
+    }
+}
+
+
+@Composable
+fun InstallPanel(nav: Nav) {
+    val inst = CapyInstall.installer
+    Column(Modifier.fillMaxSize().card(18).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val done = CapyInstall.doneName
+        val err = CapyInstall.error
+        when {
+            done != null -> {
+                Text("Kuruldu ✓", color = C.sage, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                Text(done, color = C.cream, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.weight(1f))
+                CapyBtn("Ana ekrana dön", Modifier.fillMaxWidth(), primary = true) { CapyInstall.reset(); nav.home() }
+            }
+            err != null -> {
+                Text("Kurulamadı", color = C.bad, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                Text(err, color = C.cream, fontSize = 14.sp)
+                Spacer(Modifier.weight(1f))
+                CapyBtn("Tamam", Modifier.fillMaxWidth(), primary = true) { CapyInstall.reset() }
+            }
+            else -> {
+                Text("Kuruluyor…", color = C.gold2, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                if (inst == null) {
+                    Text("Sürüm bilgisi alınıyor", color = C.mute, fontSize = 14.sp)
+                } else {
+                    val tasks by inst.tasksFlow.collectAsState()
+                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        for (t in tasks) {
+                            val stage by t.task.stage.collectAsState()
+                            val pr by t.task.progress.collectAsState()
+                            val ico = when (stage) {
+                                com.movtery.zalithlauncher.coroutine.TaskStage.COMPLETED -> "✓"
+                                com.movtery.zalithlauncher.coroutine.TaskStage.RUNNING -> "…"
+                                else -> "•"
+                            }
+                            val pct = if (stage == com.movtery.zalithlauncher.coroutine.TaskStage.RUNNING && pr >= 0f) "  %" + (pr * 100).toInt() else ""
+                            Text(
+                                ico + "  " + com.movtery.zalithlauncher.ui.resolveAndroidString(t.title).text + pct,
+                                color = if (stage == com.movtery.zalithlauncher.coroutine.TaskStage.PREPARING) C.mute else C.cream,
+                                fontSize = 14.sp, fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                }
+                CapyBtn("İptal", Modifier.fillMaxWidth()) { CapyInstall.cancel() }
             }
         }
     }
