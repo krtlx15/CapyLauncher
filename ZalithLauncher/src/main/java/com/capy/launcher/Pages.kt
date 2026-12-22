@@ -171,7 +171,7 @@ fun ModsScreen(st: AppState, nav: Nav) {
         lastDl = sec.toString() + " sn, " + (tmp.length() / 1024) + " KB"
         val w = st.saveToDownloads(tmp, v.filename)
         if (toInst && canInst) {
-            val dir = File(st.gameDir(), "instances/" + st.safe(cur.name) + "/" + sub)
+            val dir = File(st.instanceDir(cur.name), sub)
             dir.mkdirs()
             tmp.copyTo(File(dir, v.filename), true)
         }

@@ -181,11 +181,25 @@ class AppState(val ctx: Context) {
         instances.getOrNull(i)?.let { com.movtery.zalithlauncher.game.version.installed.VersionsManager.saveCurrentVersion(it.name) }
     }
 
-    fun applyVersions(names: List<String>, current: String?) {
+    private val instDirs = HashMap<String, File>()
+
+    fun applyVersions(list: List<com.movtery.zalithlauncher.game.version.installed.Version>, current: String?) {
         instances.clear()
-        names.forEach { instances.add(Inst(it, it, "")) }
+        instDirs.clear()
+        for (v in list) {
+            val n = v.getVersionName()
+            val info = v.getVersionInfo()
+            val loader = info?.primaryLoader?.loader?.displayName?.takeIf { it.isNotBlank() } ?: "Vanilla"
+            instances.add(Inst(n, info?.minecraftVersion ?: n, loader))
+            try { instDirs[n] = v.getGameDir() } catch (e: Exception) { }
+        }
+        val names = list.map { it.getVersionName() }
         selected = names.indexOf(current).let { if (it < 0) 0 else it }
     }
+
+    /** Secili surumun gercek oyun klasoru (mods, resourcepacks, shaderpacks burada). */
+    fun instanceDir(name: String): File =
+        instDirs[name] ?: File(gameDir(), "instances/" + safe(name))
 
     fun applyAccounts(names: List<String>, current: String?) {
         accounts.clear()
@@ -617,7 +631,7 @@ class AppState(val ctx: Context) {
             val idx = c.getColumnIndex(OpenableColumns.DISPLAY_NAME)
             if (idx >= 0 && c.moveToFirst()) name = c.getString(idx)
         }
-        val dir = File(gameDir(), "instances/" + safe(cur().name) + "/" + sub)
+        val dir = File(instanceDir(cur().name), sub)
         dir.mkdirs()
         ctx.contentResolver.openInputStream(uri)?.use { input ->
             File(dir, safe(name)).outputStream().use { out -> input.copyTo(out) }

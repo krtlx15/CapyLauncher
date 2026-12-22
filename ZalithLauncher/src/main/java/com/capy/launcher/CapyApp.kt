@@ -68,7 +68,7 @@ fun CapyApp(st: AppState) {
                 when (r) {
                     "accounts" -> CapyBridge.openEngine("accounts")
                     "settings", "control" -> CapyBridge.openEngine("settings")
-                    "mods", "newinstance" -> CapyBridge.openEngine("download")
+                    "newinstance" -> CapyBridge.openEngine("download")
                     "instance" -> CapyBridge.openEngine("versions")
                     "loading" -> CapyBridge.play()
                     else -> stack = stack + r
@@ -84,7 +84,7 @@ fun CapyApp(st: AppState) {
     val engAccs by com.movtery.zalithlauncher.game.account.AccountsManager.accountsFlow.collectAsState()
     val engCurA by com.movtery.zalithlauncher.game.account.AccountsManager.currentAccountFlow.collectAsState()
     LaunchedEffect(engVersions, engCurV) {
-        st.applyVersions(engVersions.map { it.getVersionName() }, engCurV?.getVersionName())
+        st.applyVersions(engVersions, engCurV?.getVersionName())
     }
     LaunchedEffect(engAccs, engCurA) {
         st.applyAccounts(engAccs.map { it.username }, engCurA?.username)
