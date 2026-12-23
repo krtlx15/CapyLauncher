@@ -448,6 +448,9 @@ fun NewInstanceScreen(st: AppState, nav: Nav) {
                             CapyInstall.start(ctx, iname.ifBlank { l + " " + ver }, ver, l)
                         }
                     }
+                    CapyBtn("Kur ve oyna", Modifier.fillMaxWidth(), enabled = ver.isNotBlank() && !CapyInstall.busy() && l != "OptiFine", fontSize = 15) {
+                        CapyInstall.start(ctx, iname.ifBlank { l + " " + ver }, ver, l, play = true)
+                    }
                     CapyBtn("Geri", Modifier.fillMaxWidth(), fontSize = 14) { loader = null }
                 }
             }

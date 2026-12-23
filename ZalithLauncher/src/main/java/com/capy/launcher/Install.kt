@@ -23,6 +23,7 @@ object CapyInstall {
     var preparing by mutableStateOf(false)
     var error by mutableStateOf<String?>(null)
     var doneName by mutableStateOf<String?>(null)
+    private var playAfter = false
 
     fun busy() = preparing || installer != null
 
@@ -33,9 +34,10 @@ object CapyInstall {
 
     fun safeName(s: String) = s.replace(Regex("[^A-Za-z0-9._ -]"), "_").trim().ifBlank { "Capy" }
 
-    fun start(ctx: Context, nameIn: String, mc: String, loader: String) {
+    fun start(ctx: Context, nameIn: String, mc: String, loader: String, play: Boolean = false) {
         if (busy()) return
         reset()
+        playAfter = play
         val name = safeName(nameIn)
         if (VersionsManager.isVersionExists(name)) {
             error = "Bu isimde bir instance zaten var: $name"
@@ -81,6 +83,11 @@ object CapyInstall {
                         installer = null
                         VersionsManager.refresh("[Capy] install", v)
                         doneName = v
+                        if (playAfter) {
+                            playAfter = false
+                            VersionsManager.saveCurrentVersion(v)
+                            CapyBridge.play()
+                        }
                     },
                     onError = { th ->
                         installer = null
