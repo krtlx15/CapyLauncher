@@ -225,10 +225,19 @@ android {
             keyPassword = getKeyFromLocal("KEY_PASSWORD", ".key_password.txt")
         }
         create("debugBuild") {
-            storeFile = file("zalith_launcher_debug.jks")
-            storePassword = defaultStorePassword
-            keyAlias = "movtery_zalith_debug"
-            keyPassword = defaultKeyPassword
+            // Capy: yayin derlemeleri depoda olmayan gizli anahtarla imzalanir
+            val capyStore = System.getenv("CAPY_KEYSTORE_FILE")
+            if (capyStore != null) {
+                storeFile = file(capyStore)
+                storePassword = System.getenv("CAPY_KEY_PASSWORD")
+                keyAlias = "capy"
+                keyPassword = System.getenv("CAPY_KEY_PASSWORD")
+            } else {
+                storeFile = file("zalith_launcher_debug.jks")
+                storePassword = defaultStorePassword
+                keyAlias = "movtery_zalith_debug"
+                keyPassword = defaultKeyPassword
+            }
         }
     }
 

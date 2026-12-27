@@ -62,7 +62,21 @@ jobs:
       - name: Surum numarasi
         run: echo "CAPY_BUILD=$((GITHUB_RUN_NUMBER + 20))" >> "$GITHUB_ENV"
 
+      - name: Imza anahtarini hazirla
+        env:
+          KEYSTORE: ${{ secrets.CAPY_KEYSTORE }}
+          PASSWORD: ${{ secrets.CAPY_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE" ] || [ -z "$PASSWORD" ]; then
+            echo "CAPY_KEYSTORE veya CAPY_KEY_PASSWORD secret'i eksik"
+            exit 1
+          fi
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/capy.jks"
+          echo "CAPY_KEYSTORE_FILE=$RUNNER_TEMP/capy.jks" >> "$GITHUB_ENV"
+
       - name: Build Debug APK arm64
+        env:
+          CAPY_KEY_PASSWORD: ${{ secrets.CAPY_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew ZalithLauncher:assembleDebug -Darch=arm64
