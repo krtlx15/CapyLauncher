@@ -142,7 +142,7 @@ class GameLauncher(
             .setInheriting()
             .build()
 
-        com.capy.launcher.PinnedServer.pin(version.getGameDir())
+        com.capy.launcher.PinnedServer.keep(version.getGameDir())
 
         //jna
         jnaDir = findJnaLibraryVersion(gameManifest)?.let { jnaVersion ->

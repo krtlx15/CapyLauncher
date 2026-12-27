@@ -6,6 +6,7 @@ import com.github.steveice10.opennbt.tag.builtin.ListTag
 import com.github.steveice10.opennbt.tag.builtin.StringTag
 import com.github.steveice10.opennbt.tag.builtin.Tag
 import java.io.File
+import kotlin.concurrent.thread
 
 /** Cok oyunculu listesinin en ustunde her zaman duran sunucu. */
 object PinnedServer {
@@ -15,15 +16,34 @@ object PinnedServer {
 
     val enabled: Boolean get() = ADDRESS.isNotBlank()
 
-    /** Oyun acilmadan once sunucuyu servers.dat dosyasinin basina yazar. */
-    fun pin(gameDir: File) {
+    /** Sunucuyu servers.dat dosyasinin basinda tutar. */
+    fun keep(gameDir: File) {
         if (!enabled) return
+        val file = File(gameDir, "servers.dat")
+        pin(file)
+        // oyunda silinir veya yeri degisirse liste yeniden acildiginda yine en ustte olur
+        thread(isDaemon = true) {
+            var last = file.lastModified()
+            while (true) {
+                Thread.sleep(500)
+                val now = file.lastModified()
+                if (now != last) {
+                    pin(file)
+                    last = file.lastModified()
+                }
+            }
+        }
+    }
+
+    private fun pin(file: File) {
         try {
-            val file = File(gameDir, "servers.dat")
             // okunamayan dosyanin ustune yazilmaz: oyuncunun listesi silinmesin
             val old: CompoundTag? = if (file.exists()) (NBTIO.readFile(file, false, false) ?: return) else null
             val entries = (old?.get<Tag>("servers") as? ListTag)?.toList().orEmpty()
-            val mine = entries.filterIsInstance<CompoundTag>().firstOrNull { isMine(it) } ?: CompoundTag("")
+            val found = entries.filterIsInstance<CompoundTag>().filter { isMine(it) }
+            val top = entries.firstOrNull() as? CompoundTag
+            if (found.size == 1 && top === found[0] && (top.get<Tag>("name") as? StringTag)?.value == NAME) return
+            val mine = found.firstOrNull() ?: CompoundTag("")
             mine.put<StringTag>(StringTag("name", NAME))
             mine.put<StringTag>(StringTag("ip", ADDRESS))
             val list = ListTag("servers")
@@ -31,8 +51,10 @@ object PinnedServer {
             for (e in entries) if (!(e is CompoundTag && isMine(e))) list.add(e)
             val root = CompoundTag("")
             root.put<ListTag>(list)
-            gameDir.mkdirs()
-            NBTIO.writeFile(root, file, false, false)
+            file.parentFile?.mkdirs()
+            val tmp = File(file.parentFile, "servers.capy.tmp")
+            NBTIO.writeFile(root, tmp, false, false)
+            tmp.renameTo(file)
         } catch (e: Exception) {
         }
     }

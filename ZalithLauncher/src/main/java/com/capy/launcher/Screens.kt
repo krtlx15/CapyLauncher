@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -437,7 +438,7 @@ fun SkinScreen(st: AppState, nav: Nav) {
     val scope = rememberCoroutineScope()
     val who = skinTarget ?: st.account
     var slim by rememberSaveable(who) { mutableStateOf(who != null && st.skinSlim(who)) }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
         val target = skinTarget ?: st.account
         if (uri != null && target != null) scope.launch {
             toast(ctx, st.setSkin(target, uri, slim))
@@ -466,7 +467,7 @@ fun SkinScreen(st: AppState, nav: Nav) {
                         slim = it == "İnce"
                         if (st.hasSkin(who)) run { st.setSlim(who, slim) }
                     })
-                    CapyBtn("Kendi PNG skinini seç", Modifier.fillMaxWidth(), primary = true, fontSize = 14) { picker.launch(arrayOf("image/png")) }
+                    CapyBtn("Kendi PNG skinini seç", Modifier.fillMaxWidth(), primary = true, fontSize = 14) { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
                     CapyBtn("Skini kaldır", Modifier.fillMaxWidth(), fontSize = 14) { run { st.clearSkin(who) } }
                 }
                 Column(

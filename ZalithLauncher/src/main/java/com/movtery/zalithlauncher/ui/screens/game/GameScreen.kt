@@ -767,20 +767,11 @@ fun GameScreen(
             visible = viewModel.gameMenuState == MenuState.SHOW,
             currentLayout = viewModel.currentControlFile,
             onClose = { viewModel.gameMenuState = MenuState.HIDE },
-            onKeyboard = { eventViewModel.sendEvent(EventViewModel.Event.Game.SwitchIme(null)) },
             onLog = { onLogStateChange(logState.next()) },
             onForceClose = { viewModel.forceCloseState = ForceCloseOperation.Show },
             onResolution = { eventViewModel.sendEvent(EventViewModel.Event.Game.RefreshSize) },
             onLayout = { viewModel.replaceControlLayout(it) },
-            onEditKeys = { capyEditing = true },
-            onSendKey = { code ->
-                viewModel.viewModelScope.launch {
-                    val key = ClickEvent(type = ClickEvent.Type.Key, key = code)
-                    viewModel.onKeyEvent(key, true)
-                    delay(30L.milliseconds)
-                    viewModel.onKeyEvent(key, false)
-                }
-            }
+            onEditKeys = { capyEditing = true }
         )
 
         if (ControlSettings.gamepadControl.state) {

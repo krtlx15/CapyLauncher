@@ -241,6 +241,8 @@ android {
         versionCode = launcherVersionCode
         versionName = launcherVersionName
         manifestPlaceholders["launcher_name"] = launcherAPPName
+        // Capy: guncelleme bildirimi icin derleme numarasi (apk-N etiketiyle ayni)
+        buildConfigField("int", "CAPY_BUILD", System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()?.toString() ?: "0")
     }
 
     buildTypes {

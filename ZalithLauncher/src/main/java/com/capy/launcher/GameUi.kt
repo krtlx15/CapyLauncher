@@ -47,6 +47,9 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import java.io.File
 import kotlin.math.roundToInt
 
@@ -66,21 +69,14 @@ fun CapyMenuButton(modifier: Modifier, onClick: () -> Unit) {
     }
 }
 
-private enum class MenuPage { MAIN, SETTINGS, KEYS }
-
-private val SEND_KEYS = listOf(
-    "Esc" to "ESCAPE", "Tab" to "TAB", "Enter" to "ENTER", "T" to "T",
-    "/" to "SLASH", "E" to "E", "Q" to "Q", "F" to "F",
-    "F1" to "F1", "F2" to "F2", "F3" to "F3", "F5" to "F5",
-    "F11" to "F11", "L" to "L", "Sol Shift" to "LEFT_SHIFT", "Boşluk" to "SPACE"
-)
+private enum class MenuPage { MAIN, SETTINGS }
 
 @Composable
 private fun MenuItem(label: String, color: Color = C.cream, onClick: () -> Unit) {
     Text(
-        label, color = color, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+        label, color = color, fontSize = 14.sp, fontWeight = FontWeight.Bold,
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(Color(0x12FFFFFF))
-            .clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 13.dp)
+            .clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 9.dp)
     )
 }
 
@@ -90,13 +86,11 @@ fun CapyGameMenu(
     visible: Boolean,
     currentLayout: File?,
     onClose: () -> Unit,
-    onKeyboard: () -> Unit,
     onLog: () -> Unit,
     onForceClose: () -> Unit,
     onResolution: () -> Unit,
     onLayout: (File) -> Unit,
-    onEditKeys: () -> Unit,
-    onSendKey: (String) -> Unit
+    onEditKeys: () -> Unit
 ) {
     if (!visible) return
     var page by remember { mutableStateOf(MenuPage.MAIN) }
@@ -107,15 +101,20 @@ fun CapyGameMenu(
     // ayarlarda arka plan kararmaz: cozunurluk degisikligi hemen gorulsun
     val dim = if (page == MenuPage.SETTINGS) Color.Transparent else Color(0x66000000)
     Box(Modifier.fillMaxSize().background(dim).blockTouches(onClose)) {
+        // menu biraz kucultulur ve ustten sarkar
+        val base = LocalDensity.current
+        CompositionLocalProvider(LocalDensity provides Density(base.density * 0.85f, base.fontScale)) {
         Column(
-            Modifier.align(Alignment.CenterEnd).width(if (page == MenuPage.MAIN) 240.dp else 340.dp).fillMaxHeight()
-                .background(Color(0xF21C130C)).blockTouches().verticalScroll(rememberScrollState()).padding(10.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            Modifier.align(Alignment.TopEnd).padding(end = 8.dp, bottom = 24.dp)
+                .width(if (page == MenuPage.MAIN) 210.dp else 320.dp)
+                .clip(RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp))
+                .background(Color(0xF21C130C)).blockTouches().verticalScroll(rememberScrollState()).padding(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             if (page != MenuPage.MAIN) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        if (page == MenuPage.SETTINGS) "Oyun ayarları" else "Tuş gönder",
+                        "Oyun ayarları",
                         color = C.gold2, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f)
                     )
                     CapyBtn("Geri", fontSize = 13) { page = MenuPage.MAIN }
@@ -126,17 +125,8 @@ fun CapyGameMenu(
                     MenuItem("Oyuna dön", C.gold2, onClose)
                     MenuItem("Oyun ayarları") { page = MenuPage.SETTINGS }
                     MenuItem("Tuşları düzenle") { onClose(); onEditKeys() }
-                    MenuItem("Tuş gönder") { page = MenuPage.KEYS }
-                    MenuItem("Klavye aç") { onClose(); onKeyboard() }
                     MenuItem("Oyun günlüğü") { onClose(); onLog() }
                     MenuItem("Oyunu zorla kapat", C.bad) { onClose(); onForceClose() }
-                }
-                MenuPage.KEYS -> for (row in SEND_KEYS.chunked(4)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        for ((label, code) in row) {
-                            CapyBtn(label, Modifier.weight(1f), fontSize = 12) { onClose(); onSendKey("GLFW_KEY_$code") }
-                        }
-                    }
                 }
                 MenuPage.SETTINGS -> {
                     SliderRow("Çözünürlük", "", snapResolution(RendererSettings.resolutionRatio.getValue()), 50, 150, "%", step = 5) {
@@ -165,6 +155,7 @@ fun CapyGameMenu(
                     CapyBtn("Tamam", Modifier.fillMaxWidth(), primary = true, onClick = onClose)
                 }
             }
+        }
         }
     }
 }
