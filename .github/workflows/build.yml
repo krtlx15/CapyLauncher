@@ -59,6 +59,9 @@ jobs:
           test -f "$ndk/source.properties"
           echo "ANDROID_NDK_HOME=$ndk" >> "$GITHUB_ENV"
 
+      - name: Surum numarasi
+        run: echo "CAPY_BUILD=$((GITHUB_RUN_NUMBER + 20))" >> "$GITHUB_ENV"
+
       - name: Build Debug APK arm64
         run: |
           chmod +x gradlew
@@ -67,13 +70,13 @@ jobs:
       - name: Upload Debug APK
         uses: actions/upload-artifact@v7
         with:
-          name: capy-core-debug
+          name: capy-launcher-apk
           path: ZalithLauncher/build/outputs/apk/debug/*.apk
       - name: Publish APK to Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="apk-${GITHUB_RUN_NUMBER}"
+          TAG="apk-${CAPY_BUILD}"
           APK=$(ls ZalithLauncher/build/outputs/apk/debug/*.apk | head -n 1)
           cp "$APK" CapyLauncher.apk
           unzip -tq CapyLauncher.apk

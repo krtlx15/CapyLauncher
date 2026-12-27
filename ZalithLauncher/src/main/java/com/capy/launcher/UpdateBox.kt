@@ -37,8 +37,8 @@ import org.json.JSONArray
 import java.net.HttpURLConnection
 import java.net.URL
 
-private const val RELEASES = "https://api.github.com/repos/krtlx15/Capy-Core/releases/latest"
-private const val DOWNLOAD = "https://github.com/krtlx15/Capy-Core/releases/download/"
+private const val RELEASES = "https://api.github.com/repos/krtlx15/CapyLauncher/releases/latest"
+private const val DOWNLOAD = "https://github.com/krtlx15/CapyLauncher/releases/download/"
 
 /** Yayindaki son surumun etiketi ("apk-19"), alinamazsa null. */
 private suspend fun latestTag(): String? = withContext(Dispatchers.IO) {
@@ -56,31 +56,33 @@ private suspend fun latestTag(): String? = withContext(Dispatchers.IO) {
     }
 }
 
-private const val ALL_RELEASES = "https://api.github.com/repos/krtlx15/Capy-Core/releases?per_page=100&page="
+/** Eski surumler Capy-Core'da kaldigi icin iki depo da sayilir. */
+private val REPOS = listOf("krtlx15/CapyLauncher", "krtlx15/Capy-Core")
+
+private fun repoDownloads(repo: String): Long {
+    var total = 0L
+    for (page in 1..10) {
+        val c = URL("https://api.github.com/repos/$repo/releases?per_page=100&page=$page").openConnection() as HttpURLConnection
+        c.connectTimeout = 10_000
+        c.readTimeout = 10_000
+        val list = try {
+            JSONArray(c.inputStream.bufferedReader().readText())
+        } finally {
+            c.disconnect()
+        }
+        for (i in 0 until list.length()) {
+            val assets = list.getJSONObject(i).getJSONArray("assets")
+            for (j in 0 until assets.length()) total += assets.getJSONObject(j).getLong("download_count")
+        }
+        if (list.length() < 100) break
+    }
+    return total
+}
 
 /** Tum surumlerin toplam indirilme sayisi, alinamazsa null. */
 private suspend fun downloadCount(): Long? = withContext(Dispatchers.IO) {
-    try {
-        var total = 0L
-        for (page in 1..10) {
-            val c = URL(ALL_RELEASES + page).openConnection() as HttpURLConnection
-            c.connectTimeout = 10_000
-            c.readTimeout = 10_000
-            val list = try {
-                JSONArray(c.inputStream.bufferedReader().readText())
-            } finally {
-                c.disconnect()
-            }
-            for (i in 0 until list.length()) {
-                val assets = list.getJSONObject(i).getJSONArray("assets")
-                for (j in 0 until assets.length()) total += assets.getJSONObject(j).getLong("download_count")
-            }
-            if (list.length() < 100) break
-        }
-        total
-    } catch (e: Exception) {
-        null
-    }
+    val counts = REPOS.mapNotNull { runCatching { repoDownloads(it) }.getOrNull() }
+    if (counts.isEmpty()) null else counts.sum()
 }
 
 /** Ana menu kosesindeki indirme sayaci. */

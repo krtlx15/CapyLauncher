@@ -124,6 +124,7 @@ fun HomeScreen(st: AppState, nav: Nav) {
                 )
                 UpdateBox(Modifier.align(Alignment.TopEnd).padding(14.dp))
                 DownloadCounter(Modifier.align(Alignment.BottomEnd).padding(14.dp))
+                Text("Resmi olmayan değiştirilmiş sürüm", color = C.mute, fontSize = 10.sp, modifier = Modifier.align(Alignment.BottomStart).padding(start = 26.dp, bottom = 6.dp))
                 Column(Modifier.align(Alignment.CenterStart).offset(y = 46.dp).padding(26.dp)) {
                     Chip(if (installing) "KURULUYOR…" else if (CapyInstall.error != null) "KURULAMADI" else "SEÇİLİ SÜRÜM")
                     Spacer(Modifier.height(6.dp))

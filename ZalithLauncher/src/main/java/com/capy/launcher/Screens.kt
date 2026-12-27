@@ -747,9 +747,10 @@ fun InfoScreen(st: AppState, nav: Nav) {
         ) {
             Text("🦫 Capy Launcher", color = C.gold2, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
             Text("Android için Minecraft Java Edition başlatıcısı.", color = C.cream, fontSize = 15.sp)
+            Text("Resmi olmayan, değiştirilmiş bir sürümdür.", color = C.mute, fontSize = 13.sp)
             Text("Capy Launcher açık kaynaklıdır ve GPL-3.0 lisansıyla dağıtılır.", color = C.cream, fontSize = 14.sp)
             CapyBtn("Lisanslar ve emeği geçenler") { licences = true }
-            CapyBtn("Kaynak kodu") { openUrl(ctx, "https://github.com/krtlx15/Capy-Core") }
+            CapyBtn("Kaynak kodu") { openUrl(ctx, "https://github.com/krtlx15/CapyLauncher") }
             CapyBtn("GPL-3.0 lisansı") { openUrl(ctx, "https://www.gnu.org/licenses/gpl-3.0.txt") }
         }
     }
