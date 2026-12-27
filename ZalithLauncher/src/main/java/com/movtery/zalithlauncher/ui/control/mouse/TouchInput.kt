@@ -261,7 +261,16 @@ fun TouchpadLayout(
                                             } else {
                                                 //如果已有活跃指针，仅处理滑动
                                                 moveOnlyPointers.add(pointerId)
+                                                dragStates[pointerId] = DragState(startPosition = change.position)
                                             }
+                                        } else if (activePointer?.let(isMoveOnlyPointer) == true && !change.isConsumed) {
+                                            // Capy: bir parmak Sol/Sag tik tusunu tutarken digeri etrafa bakabilsin
+                                            if (pointerId !in occupiedPointers) {
+                                                onOccupiedPointer(pointerId)
+                                                occupiedPointers.add(pointerId)
+                                            }
+                                            moveOnlyPointers.add(pointerId)
+                                            dragStates[pointerId] = DragState(startPosition = change.position)
                                         } else if (activePointer == null && !change.isConsumed) {
                                             //如果没有活跃指针，且当前指针未被消费，则开始处理这个指针
                                             //fix: 只有真正成为 activePointer 的指针，才标记为已占用

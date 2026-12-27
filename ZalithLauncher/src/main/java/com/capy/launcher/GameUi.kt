@@ -1,5 +1,8 @@
 package com.capy.launcher
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.BoxWithConstraints
 import com.jakewharton.processphoenix.ProcessPhoenix
 import kotlin.math.min
 import kotlin.math.max
@@ -78,15 +81,18 @@ fun CapyMenuButton(modifier: Modifier, onClick: () -> Unit) {
 private enum class MenuPage { MAIN, SETTINGS }
 
 @Composable
-private fun MenuItem(label: String, color: Color = C.cream, onClick: () -> Unit) {
-    Text(
-        label, color = color, fontSize = 14.sp, fontWeight = FontWeight.Bold,
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(Color(0x12FFFFFF))
-            .clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 9.dp)
-    )
+private fun MenuItem(label: String, modifier: Modifier, color: Color = C.cream, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(14.dp)
+    Box(
+        modifier.height(64.dp).clip(shape).background(Color(0xFF3A2A1B)).border(1.5.dp, C.line, shape)
+            .clickable(onClick = onClick).padding(horizontal = 10.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(label, color = color, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+    }
 }
 
-/** Oyun icindeki Capy menusu (sagdan acilir). */
+/** Oyun icindeki Capy menusu (ustten, ortada acilir). */
 @Composable
 fun CapyGameMenu(
     visible: Boolean,
@@ -106,16 +112,21 @@ fun CapyGameMenu(
     }
     // ayarlarda arka plan kararmaz: cozunurluk degisikligi hemen gorulsun
     val dim = if (page == MenuPage.SETTINGS) Color.Transparent else Color(0x66000000)
-    Box(Modifier.fillMaxSize().background(dim).blockTouches(onClose)) {
-        // menu biraz kucultulur ve ustten sarkar
+    BoxWithConstraints(Modifier.fillMaxSize().background(dim).blockTouches(onClose)) {
+        // ana uygulamadaki gibi 1000dp genislige gore olceklenir
         val base = LocalDensity.current
-        CompositionLocalProvider(LocalDensity provides Density(base.density * 0.85f, base.fontScale)) {
+        val scale = (maxWidth.value / 1000f).coerceIn(0.7f, 2.5f)
+        val height = maxHeight
+        CompositionLocalProvider(LocalDensity provides Density(base.density * scale, base.fontScale)) {
+        val shape = RoundedCornerShape(bottomStart = 22.dp, bottomEnd = 22.dp)
         Column(
-            Modifier.align(Alignment.TopEnd).padding(end = 8.dp, bottom = 24.dp)
-                .width(if (page == MenuPage.MAIN) 210.dp else 320.dp)
-                .clip(RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp))
-                .background(Color(0xF21C130C)).blockTouches().verticalScroll(rememberScrollState()).padding(8.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            Modifier.align(Alignment.TopCenter)
+                .width(if (page == MenuPage.MAIN) 480.dp else 520.dp)
+                .heightIn(max = height / scale * 0.92f)
+                .clip(shape)
+                .background(Color(0xF21C130C)).border(2.dp, C.gold, shape)
+                .blockTouches().verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             if (page != MenuPage.MAIN) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -128,11 +139,15 @@ fun CapyGameMenu(
             }
             when (page) {
                 MenuPage.MAIN -> {
-                    MenuItem("Oyuna dön", C.gold2, onClose)
-                    MenuItem("Oyun ayarları") { page = MenuPage.SETTINGS }
-                    MenuItem("Tuşları düzenle") { onClose(); onEditKeys() }
-                    MenuItem("Oyun günlüğü") { onClose(); onLog() }
-                    MenuItem("Oyunu zorla kapat", C.bad) { onClose(); onForceClose() }
+                    MenuItem("▶  Oyuna dön", Modifier.fillMaxWidth(), C.gold2, onClose)
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        MenuItem("Oyun ayarları", Modifier.weight(1f)) { page = MenuPage.SETTINGS }
+                        MenuItem("Tuşları düzenle", Modifier.weight(1f)) { onClose(); onEditKeys() }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        MenuItem("Oyun günlüğü", Modifier.weight(1f)) { onClose(); onLog() }
+                        MenuItem("Oyunu zorla kapat", Modifier.weight(1f), C.bad) { onClose(); onForceClose() }
+                    }
                 }
                 MenuPage.SETTINGS -> {
                     SliderRow("Çözünürlük", "", snapResolution(RendererSettings.resolutionRatio.getValue()), 50, 150, "%", step = 5) {
