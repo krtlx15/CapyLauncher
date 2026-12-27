@@ -151,12 +151,12 @@ class AppState(val ctx: Context, val inGame: Boolean = false) {
         // oyun surecinde yalnizca tuslar okunur, ayarlara dokunulmaz
         if (!inGame) {
             cleanupOldFolders()
-            // cozunurluk bir kereligine %75'e cekilir
-            if (!sp.getBoolean("res75", false)) {
-                RendererSettings.resolutionRatio.save(75)
+            // cozunurluk bir kereligine %80'e cekilir
+            if (!sp.getBoolean("res80", false)) {
+                RendererSettings.resolutionRatio.save(80)
                 ControlSettings.mouseControlMode.save(MouseControlMode.CLICK)
                 ControlSettings.hideMouse.save(true)
-                sp.edit().putBoolean("res75", true).apply()
+                sp.edit().putBoolean("res80", true).apply()
             }
         }
         loadKeys()

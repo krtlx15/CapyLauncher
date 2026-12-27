@@ -41,7 +41,9 @@ object CapyLayout {
 
     private fun event(name: String): ClickEvent? = when (name) {
         "Sol tık" -> launcher("GLFW_MOUSE_BUTTON_LEFT")
-        "Sağ tık", "Spear" -> launcher("GLFW_MOUSE_BUTTON_RIGHT")
+        "Sağ tık" -> launcher("GLFW_MOUSE_BUTTON_RIGHT")
+        // Yusuf Spear modunun tusu
+        "Spear" -> key("GLFW_KEY_RIGHT_BRACKET")
         "Orta tık" -> launcher("GLFW_MOUSE_BUTTON_MIDDLE")
         "Scroll yukarı" -> launcher("launcher.event.scroll_up")
         "Scroll aşağı" -> launcher("launcher.event.scroll_down")
@@ -120,7 +122,7 @@ object CapyLayout {
                 visibilityType = VisibilityType.ALWAYS,
                 _clickEvents = events,
                 isSwipple = false,
-                isPenetrable = maps.any { it == "Sol tık" || it == "Sağ tık" || it == "Spear" },
+                isPenetrable = maps.any { it == "Sol tık" || it == "Sağ tık" },
                 isToggleable = k.toggle
             )
             if (isHide) gui.add(button) else main.add(button)

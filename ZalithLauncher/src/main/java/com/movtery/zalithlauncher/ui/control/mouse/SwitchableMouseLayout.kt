@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.control.mouse
 
+import com.movtery.zalithlauncher.bridge.CursorShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -221,7 +222,7 @@ fun SwitchableMouseLayout(
     }
 
     Box(modifier = modifier) {
-        val cursorShape by ZLBridgeStates.cursorShape.collectAsStateWithLifecycle()
+        val cursorShape = CursorShape.Arrow
 
         if (showMousePointer) {
             MousePointer(
@@ -232,7 +233,7 @@ fun SwitchableMouseLayout(
                 ),
                 cursorShape = cursorShape,
                 mouseSize = mouseSize,
-                mouseFile = getMouseFile(cursorShape),
+                mouseFile = null,
             )
         }
 

@@ -143,6 +143,7 @@ class GameLauncher(
             .build()
 
         com.capy.launcher.PinnedServer.keep(version.getGameDir())
+        com.capy.launcher.SpearMod.install(activity, version)
 
         //jna
         jnaDir = findJnaLibraryVersion(gameManifest)?.let { jnaVersion ->

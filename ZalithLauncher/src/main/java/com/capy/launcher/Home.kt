@@ -64,7 +64,7 @@ fun toast(ctx: android.content.Context, msg: String) {
 }
 
 @Composable
-fun Tile(title: String, desc: String, emoji: String, chip: String?, modifier: Modifier, onClick: (() -> Unit)?) {
+fun Tile(title: String, desc: String, emoji: String, chip: String?, modifier: Modifier, image: Int? = null, onClick: (() -> Unit)?) {
     Box(
         modifier
             .card(22)
@@ -76,7 +76,10 @@ fun Tile(title: String, desc: String, emoji: String, chip: String?, modifier: Mo
             Box(
                 Modifier.size(44.dp).clip(RoundedCornerShape(50)).background(C.gold.copy(alpha = 0.16f)),
                 contentAlignment = Alignment.Center
-            ) { Text(emoji, fontSize = 22.sp) }
+            ) {
+                if (image != null) Image(painterResource(image), null, Modifier.size(38.dp), contentScale = ContentScale.Fit)
+                else Text(emoji, fontSize = 22.sp)
+            }
             Spacer(Modifier.height(6.dp))
             Text(title, color = C.cream, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             Text(desc, color = C.mute, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
@@ -190,7 +193,7 @@ fun HomeScreen(st: AppState, nav: Nav) {
             }
             Row(Modifier.fillMaxWidth().weight(0.64f), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Tile("Kontrol Şeması", "Tuşlarını ekrana yerleştir", "🎮", null, Modifier.weight(1f).fillMaxHeight()) { nav.go("control") }
-                Tile("Instagram", "krtlx_15'e yaz", "📷", null, Modifier.weight(1f).fillMaxHeight()) { openUrl(ctx, "https://instagram.com/krtlx_15") }
+                Tile("Instagram", "krtlx_15'e yaz", "", null, Modifier.weight(1f).fillMaxHeight(), com.movtery.zalithlauncher.R.drawable.capy_krtlx) { openUrl(ctx, "https://instagram.com/krtlx_15") }
                 Tile("Dosyalarım", "Modlar, dünyalar, görseller", "📁", null, Modifier.weight(1f).fillMaxHeight()) { nav.go("files") }
             }
         }

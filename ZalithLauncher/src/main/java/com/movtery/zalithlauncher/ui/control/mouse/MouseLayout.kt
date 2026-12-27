@@ -171,7 +171,8 @@ fun VirtualPointerLayout(
     }
 
     Box(modifier = modifier) {
-        val cursorShape by ZLBridgeStates.cursorShape.collectAsStateWithLifecycle()
+        // her yerde ayni ok imleci kullanilir
+        val cursorShape = CursorShape.Arrow
 
         if (showMousePointer) {
             MousePointer(
@@ -182,7 +183,7 @@ fun VirtualPointerLayout(
                 ),
                 cursorShape = cursorShape,
                 mouseSize = mouseSize,
-                mouseFile = getMouseFile(cursorShape),
+                mouseFile = null,
             )
         }
 
