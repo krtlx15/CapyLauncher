@@ -64,13 +64,14 @@ fun snapResolution(v: Int): Int = ((v / 5f).roundToInt() * 5).coerceIn(50, 150)
 @Composable
 fun CapyMenuButton(modifier: Modifier, onClick: () -> Unit) {
     val opacity by GameUiSettings.controlsOpacity.flow.collectAsState()
+    val shape = RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp)
     Box(
-        modifier.padding(top = 4.dp, end = 92.dp).focusProperties { canFocus = false }
-            .alpha(opacity.coerceIn(0, 100) / 100f).size(40.dp).clip(RoundedCornerShape(8.dp))
-            .background(Color(0x47000000)).clickable(onClick = onClick),
+        modifier.focusProperties { canFocus = false }
+            .alpha(opacity.coerceIn(0, 100) / 100f).width(72.dp).height(26.dp).clip(shape)
+            .background(Color(0x8C000000)).clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        Text("⚙", color = Color.White, fontSize = 20.sp)
+        Text("⚙", color = Color.White, fontSize = 16.sp)
     }
 }
 

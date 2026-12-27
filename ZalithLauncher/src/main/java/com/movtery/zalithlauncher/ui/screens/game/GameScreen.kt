@@ -49,6 +49,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.platform.LocalContext
@@ -809,7 +810,8 @@ fun GameScreen(
             }
         } else {
             if (GameUiSettings.showMenuBall.state && !showGameInfo && !capyEditing && viewModel.gameMenuState != MenuState.SHOW) {
-                CapyMenuButton(Modifier.align(Alignment.TopEnd)) { viewModel.switchMenu() }
+                // ust kenara yapisik kucuk sekme, ekranin sag tarafina dogru
+                CapyMenuButton(Modifier.align(BiasAlignment(0.62f, -1f))) { viewModel.switchMenu() }
             }
         }
 

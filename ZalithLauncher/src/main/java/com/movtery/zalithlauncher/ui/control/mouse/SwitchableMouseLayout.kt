@@ -193,6 +193,13 @@ fun SwitchableMouseLayout(
         if (!isCaptured) updatePointerPos(pos)
         pointerPosition = pos
     }
+    // Capy: fare her acildiginda ekranin tam ortasindan baslar
+    LaunchedEffect(controlMode) {
+        if (controlMode == MouseControlMode.SLIDE && !isCaptured) {
+            pointerPosition = centerPos
+            updatePointerPos(centerPos)
+        }
+    }
 
     gamepadViewModel?.let { viewModel ->
         val isGrabbing = cursorMode == CURSOR_DISABLED

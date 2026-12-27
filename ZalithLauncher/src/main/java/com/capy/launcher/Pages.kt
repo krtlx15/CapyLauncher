@@ -141,13 +141,13 @@ fun ModsScreen(st: AppState, nav: Nav) {
     val filtScroll = rememberScrollState()
     val type = when (tab) {
         "Mod" -> "mod"
-        "Kaynak paketi" -> "resourcepack"
-        else -> "shader"
+        "Shader" -> "shader"
+        else -> "resourcepack"
     }
     val sub = when (tab) {
         "Mod" -> "mods"
-        "Kaynak paketi" -> "resourcepacks"
-        else -> "shaderpacks"
+        "Shader" -> "shaderpacks"
+        else -> "resourcepacks"
     }
     val loader: String? = if (tab == "Mod" && loaderSel != "Hepsi") loaderSel.lowercase() else null
     val canInst = tab != "Mod" || modded
@@ -254,7 +254,8 @@ fun ModsScreen(st: AppState, nav: Nav) {
     Shell("mods", "Modlar", "Seçili instance'a kurulur", false, nav, st) {
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             // SOL: arama + sonuclar
-            Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (tab == YOUR_MODS_TAB) YourModsList(st, Modifier.weight(1f).fillMaxHeight())
+            else Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     CapyField(q, { q = it }, "Ara", Modifier.weight(1f))
                     CapyBtn("Ara", primary = true, fontSize = 14) { trigger++ }
@@ -318,7 +319,7 @@ fun ModsScreen(st: AppState, nav: Nav) {
             ) {
                 Text("Filtre", color = C.gold2, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                 Label("Tür")
-                for (t in listOf("Mod", "Kaynak paketi", "Shader")) {
+                for (t in listOf("Mod", "Kaynak paketi", "Shader", YOUR_MODS_TAB)) {
                     val on = t == tab
                     val sh = RoundedCornerShape(10.dp)
                     Box(
