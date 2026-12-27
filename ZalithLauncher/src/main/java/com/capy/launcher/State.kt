@@ -1,6 +1,7 @@
 package com.capy.launcher
 
 import com.movtery.zalithlauncher.setting.enums.MouseControlMode
+import com.movtery.zalithlauncher.setting.GameSettings
 import com.movtery.zalithlauncher.setting.RendererSettings
 import android.content.ContentValues
 import android.content.Context
@@ -151,12 +152,21 @@ class AppState(val ctx: Context, val inGame: Boolean = false) {
         // oyun surecinde yalnizca tuslar okunur, ayarlara dokunulmaz
         if (!inGame) {
             cleanupOldFolders()
-            // cozunurluk bir kereligine %80'e cekilir
+            // fare ayarlari yalnizca ilk acilista yapilir
             if (!sp.getBoolean("res80", false)) {
-                RendererSettings.resolutionRatio.save(80)
                 ControlSettings.mouseControlMode.save(MouseControlMode.CLICK)
                 ControlSettings.hideMouse.save(true)
                 sp.edit().putBoolean("res80", true).apply()
+            }
+            // cozunurluk bir kereligine %75'e cekilir
+            if (!sp.getBoolean("res75", false)) {
+                RendererSettings.resolutionRatio.save(75)
+                sp.edit().putBoolean("res75", true).apply()
+            }
+            // 8 GB cihazlarda varsayilan 2048 MB bir kereligine 3072'ye cikar
+            if (!sp.getBoolean("ram3072", false)) {
+                if (GameSettings.ramAllocation.getValue() == 2048) GameSettings.ramAllocation.save(3072)
+                sp.edit().putBoolean("ram3072", true).apply()
             }
         }
         loadKeys()

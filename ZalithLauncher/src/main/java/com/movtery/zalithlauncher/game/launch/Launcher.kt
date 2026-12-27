@@ -345,6 +345,14 @@ abstract class Launcher(
         args.add("-Xms${ramAllocationString}M")
         args.add("-Xmx${ramAllocationString}M")
 
+        // Capy FPS modu: kisa cop toplama duraklamalari, kullanici baska GC sectiyse dokunma
+        if (RendererSettings.capyFpsMode.getValue() && args.none { it.startsWith("-XX:+Use") && it.endsWith("GC") }) {
+            args.add("-XX:+UseG1GC")
+            args.add("-XX:MaxGCPauseMillis=50")
+            args.add("-XX:+ParallelRefProcEnabled")
+            args.add("-XX:+DisableExplicitGC")
+        }
+
         args.add("-Dorg.lwjgl.openal.libname=${PathManager.DIR_NATIVE_LIB}/libopenal.so")
 
         // Force LWJGL to use the Freetype library intended for it, instead of using the one

@@ -192,10 +192,12 @@ private fun runtimeOptions(first: String): List<Pair<String, String>> =
 
 /** Yalnizca ise yarayan motorlar, yaninda hangi surumler icin oldugu. */
 private val RENDERER_NAMES = linkedMapOf(
-    "e7b90ed6-e518-4d4e-93dc-5c7133cd5b31" to "Krypton  ·  çoğu sürüm (26.2'ye kadar)",
-    "8b52d82d-8f6d-4d3a-a767-dc93f8b72fc7" to "GL4ES  ·  eski sürümler (1.21.4'e kadar)",
-    "acaf8100-bbaf-4d68-b30d-38bf42fcd640" to "MobileGlues  ·  yeni sürümler (1.17+)",
-    "0fa435e2-46df-45c9-906c-b29606aaef00" to "Zink  ·  güçlü cihazlar (26.2'ye kadar)"
+    "acaf8100-bbaf-4d68-b30d-38bf42fcd640" to "MobileGlues  ·  1.17 ve üstü, 26.3 dahil",
+    "e7b90ed6-e518-4d4e-93dc-5c7133cd5b31" to "Krypton  ·  1.21.x ve altı",
+    "1ad7249f-5784-4f00-bc72-174b3578ee46" to "Freedreno  ·  Adreno işlemciler, 26.2'ye kadar",
+    "0fa435e2-46df-45c9-906c-b29606aaef00" to "Zink  ·  güçlü cihazlar, 26.2'ye kadar",
+    "8b52d82d-8f6d-4d3a-a767-dc93f8b72fc7" to "GL4ES  ·  eski sürümler, 1.21.4'e kadar",
+    "a3ccc1fe-de3f-4a81-8c45-2485181b63b3" to "VirGL  ·  yedek, yavaştır"
 )
 
 private fun rendererOptions(first: String?): List<Pair<String, String>> {
@@ -248,6 +250,7 @@ fun SettingsScreen(st: AppState, nav: Nav) {
                             SwitchRow("Tam ekran", "Oyun çentik dahil bütün ekranı kullanır.", RendererSettings.gameFullScreen.getValue()) { RendererSettings.gameFullScreen.save(it) }
                             SwitchRow("Yüksek yenileme hızı", "Ekran destekliyorsa 60'tan fazla kare.", RendererSettings.requestMaxRefreshRate.getValue()) { RendererSettings.requestMaxRefreshRate.save(it) }
                             SwitchRow("Sürekli performans", "Cihaz ısınınca ani yavaşlamayı azaltır.", RendererSettings.sustainedPerformance.getValue()) { RendererSettings.sustainedPerformance.save(it) }
+                            SwitchRow("FPS Modu", "Oyun açılırken grafikleri hafifletir. Görüş mesafene dokunmaz.", RendererSettings.capyFpsMode.getValue()) { RendererSettings.capyFpsMode.save(it) }
                             SwitchRow("Zink'te VSync", "Sadece Zink motoru için.", RendererSettings.vsyncInZink.getValue()) { RendererSettings.vsyncInZink.save(it) }
                         }
                         "Performans ve Java" -> {

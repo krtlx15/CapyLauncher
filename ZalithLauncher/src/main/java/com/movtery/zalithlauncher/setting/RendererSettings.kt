@@ -50,7 +50,7 @@ object RendererSettings : SettingsRegistry() {
     /**
      * 分辨率
      */
-    val resolutionRatio = intSetting("resolutionRatio", 80, 25..300)
+    val resolutionRatio = intSetting("resolutionRatio", 75, 25..300)
 
     /**
      * 分辨率规则
@@ -91,6 +91,11 @@ object RendererSettings : SettingsRegistry() {
      * Zink 垂直同步
      */
     val vsyncInZink = boolSetting("vsyncInZink", false)
+
+    /**
+     * Capy FPS modu: hafif grafik ayarlari ve G1 cop toplayici
+     */
+    val capyFpsMode = boolSetting("capyFpsMode", true)
 
     /**
      * 启用着色器日志输出

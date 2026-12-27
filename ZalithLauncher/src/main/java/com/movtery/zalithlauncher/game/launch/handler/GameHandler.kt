@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import com.movtery.inputmap.keycodes.LwjglGlfwKeycode
+import com.movtery.zalithlauncher.setting.RendererSettings
 import com.movtery.zalithlauncher.bridge.ZLBridge
 import com.movtery.zalithlauncher.game.control.ControlManager
 import com.movtery.zalithlauncher.game.input.EfficientAndroidLWJGLKeycode
@@ -129,6 +130,21 @@ class GameHandler(
                     }
                 }
                 else -> set(graphicsOption, graphicsApi.option)
+            }
+
+            // Capy FPS modu: gorus mesafesine dokunulmaz, o oyuncunun secimi
+            if (RendererSettings.capyFpsMode.getValue()) {
+                set("enableVsync", "false")
+                set("maxFps", "260")
+                set("graphicsMode", "0")
+                set("fancyGraphics", "false")
+                set("renderClouds", "\"false\"")
+                set("entityShadows", "false")
+                set("particles", "2")
+                set("biomeBlendRadius", "0")
+                set("cutoutLeaves", "false")
+                set("improvedTransparency", "false")
+                set("simulationDistance", "5")
             }
 
             loadLanguage(version.getVersionInfo()!!.minecraftVersion)

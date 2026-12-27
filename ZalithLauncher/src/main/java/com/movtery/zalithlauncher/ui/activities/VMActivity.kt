@@ -493,6 +493,11 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
         super.onCreate(savedInstanceState)
         noteWeaverViewModel.attach(this)
 
+        // Capy: oyun her acilista %75 cozunurlukle baslar
+        if (savedInstanceState == null && intent.getBooleanExtra(INTENT_RUN_GAME, false)) {
+            RendererSettings.resolutionRatio.save(75)
+        }
+
         //初始化物理鼠标连接检查器
         PhysicalMouseChecker.initChecker(this)
 
