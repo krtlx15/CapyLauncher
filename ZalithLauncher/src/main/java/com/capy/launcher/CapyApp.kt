@@ -119,6 +119,7 @@ fun CapyApp(st: AppState) {
         st.applyAccounts(engAccs.map { it.username }, engCurA?.username)
     }
     BackHandler(enabled = stack.size > 1) { nav.back() }
+    if (stack.last() != "splash") CrashDialog()
     BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black)) {
         val scale = (maxWidth.value / 1000f).coerceIn(0.6f, 2.5f)
         val d0 = LocalDensity.current

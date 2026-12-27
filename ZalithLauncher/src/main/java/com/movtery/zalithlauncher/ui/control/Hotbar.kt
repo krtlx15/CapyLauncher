@@ -157,10 +157,12 @@ fun BoxScope.MinecraftHotbar(
             val renderSize = rememberGameRenderSize(screenSize)
             LaunchedEffect(
                 isGrabbing, optionsChangeKey, screenSize, density,
-                renderSize, windowChangeKey
+                renderSize, windowChangeKey, displayOffset
             ) {
                 val guiScale = getMCGuiScale(renderSize.width, renderSize.height)
-                val slotSize = guiScale * 20
+                // guiScale oyun cozunurlugune goredir; dokunma alani ekrandaki boyuta cevrilir
+                val toScreen = (screenSize.width - 2 * displayOffset.x).toFloat() / renderSize.width
+                val slotSize = guiScale * 20 * toScreen
 
                 with(density) {
                     hotbarSize = DpSize((slotSize * hotbarList.size).toDp(), slotSize.toDp())

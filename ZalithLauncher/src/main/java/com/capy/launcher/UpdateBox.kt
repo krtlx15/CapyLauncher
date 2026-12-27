@@ -5,10 +5,8 @@ import java.io.File
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.CoroutineScope
-import androidx.core.content.FileProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Arrangement
-import android.content.Intent
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -138,14 +136,7 @@ private fun downloadAndInstall(ctx: Context, tag: String) {
                 }
                 if (!part.renameTo(apk)) throw IOException("kaydedilemedi")
             }
-            val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".provider", apk)
-            withContext(Dispatchers.Main) {
-                ctx.startActivity(
-                    Intent(Intent.ACTION_VIEW)
-                        .setDataAndType(uri, "application/vnd.android.package-archive")
-                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-                )
-            }
+            CapyInstaller.install(ctx, apk)
         } catch (e: Exception) {
             failed = true
         } finally {

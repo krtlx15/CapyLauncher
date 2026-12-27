@@ -120,6 +120,8 @@ class GameLauncher(
         }
     }
 
+    private var spearArgument: String? = null
+
     override fun exit() {
         offlineServer.stop()
     }
@@ -142,8 +144,9 @@ class GameLauncher(
             .setInheriting()
             .build()
 
-        com.capy.launcher.PinnedServer.keep(version.getGameDir())
-        com.capy.launcher.SpearMod.install(activity, version)
+        com.capy.launcher.PinnedServer.keep(activity, version.getGameDir(), version.getVersionInfo()?.minecraftVersion.orEmpty())
+        com.capy.launcher.CapyCrash.started(activity, getLogFile())
+        spearArgument = com.capy.launcher.Spear.jvmArgument(activity, version)
 
         //jna
         jnaDir = findJnaLibraryVersion(gameManifest)?.let { jnaVersion ->
@@ -254,6 +257,7 @@ class GameLauncher(
 
     override fun progressFinalUserArgs(args: MutableList<String>, ramAllocation: Int) {
         super.progressFinalUserArgs(args, version.getRamAllocation(activity))
+        spearArgument?.let { args.add(it) }
         if (Renderers.isCurrentRendererValid()) {
             args.add("-Dorg.lwjgl.opengl.libname=${getGameRendererLibrary(version, configuredRenderer)}")
         }

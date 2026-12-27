@@ -1,0 +1,105 @@
+package com.capy.launcher
+
+import android.app.ActivityManager
+import android.content.Context
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.movtery.zalithlauncher.utils.file.shareFile
+import java.io.File
+import java.io.RandomAccessFile
+
+/** Acilamayan veya cokmus oyunu ana menude anlatmak icin tutulan kayit. */
+object CapyCrash {
+    private fun running(context: Context) = File(context.filesDir, "capy_run.txt")
+    private fun failed(context: Context) = File(context.filesDir, "capy_crash.txt")
+
+    /** Oyun baslatilirken yazilir, ilk goruntu gelince silinir. */
+    fun started(context: Context, log: File) {
+        failed(context).delete()
+        running(context).writeText(log.absolutePath)
+    }
+
+    fun opened(context: Context) {
+        running(context).delete()
+    }
+
+    fun logFile(context: Context): File? =
+        running(context).takeIf { it.exists() }?.readText()?.let(::File)
+
+    fun record(context: Context, log: File, reason: String? = null) {
+        failed(context).writeText((reason ?: reasonFrom(log)) + "\n" + log.absolutePath)
+        running(context).delete()
+    }
+
+    /** Gosterilmemis bir sorun varsa (sebep, log) dondurur ve kaydi siler. */
+    fun take(context: Context): Pair<String, File>? {
+        val failed = failed(context)
+        if (failed.exists()) {
+            val lines = failed.readText().split("\n")
+            failed.delete()
+            running(context).delete()
+            return lines[0] to File(lines.getOrElse(1) { "" })
+        }
+        val log = logFile(context) ?: return null
+        val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        if (manager.runningAppProcesses?.any { it.processName.endsWith(":game") } == true) return null
+        running(context).delete()
+        return reasonFrom(log) to log
+    }
+
+    fun tail(log: File): String = try {
+        RandomAccessFile(log, "r").use { file ->
+            val size = minOf(file.length(), 200_000L).toInt()
+            file.seek(file.length() - size)
+            ByteArray(size).also { file.readFully(it) }.toString(Charsets.UTF_8)
+        }
+    } catch (e: Exception) {
+        ""
+    }
+
+    /** Logdan sade bir sebep cikarir. */
+    private fun reasonFrom(log: File): String {
+        val text = tail(log)
+        return when {
+            "OutOfMemoryError" in text -> "Bellek (RAM) yetmedi."
+            "Incompatible mod" in text || "ModResolutionException" in text -> "Modlar bu sürümle veya birbiriyle uyumsuz."
+            "Mixin apply" in text || "MixinApplyError" in text -> "Bir mod hata verdi."
+            "UnsatisfiedLinkError" in text -> "Oyunun bir kütüphanesi yüklenemedi."
+            "UnsupportedClassVersionError" in text -> "Yanlış Java sürümü kullanıldı."
+            else -> "Oyun beklenmedik şekilde kapandı."
+        }
+    }
+}
+
+@Composable
+fun CrashDialog() {
+    val ctx = LocalContext.current
+    var problem by remember { mutableStateOf<Pair<String, File>?>(null) }
+    LaunchedEffect(Unit) { problem = CapyCrash.take(ctx) }
+    val (reason, log) = problem ?: return
+    AlertDialog(
+        onDismissRequest = { problem = null },
+        containerColor = C.cardTop,
+        title = { Text("❗ Oyun açılamadı", color = C.cream, fontWeight = FontWeight.ExtraBold) },
+        text = {
+            Column {
+                Text(reason, color = C.cream, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text("Logu paylaşıp birinden yardım isteyebilirsin.", color = C.mute, fontSize = 12.sp)
+            }
+        },
+        confirmButton = {
+            if (log.isFile) CapyBtn("Logu paylaş", primary = true) { shareFile(ctx, log) }
+        },
+        dismissButton = { CapyBtn("Kapat") { problem = null } }
+    )
+}

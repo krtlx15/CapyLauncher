@@ -1,5 +1,6 @@
 package com.capy.launcher
 
+import com.jakewharton.processphoenix.ProcessPhoenix
 import kotlin.math.min
 import kotlin.math.max
 import androidx.compose.runtime.rememberUpdatedState
@@ -191,12 +192,28 @@ private fun Modifier.blockTouches(onClick: () -> Unit = {}): Modifier =
 /** Oyun ilk kareyi cizene kadar gorunen Capy ekrani. */
 @Composable
 fun CapyGameLoading(version: String, ready: Boolean, onDone: () -> Unit) {
-    var late by remember { mutableStateOf(false) }
     var percent by remember { mutableStateOf(0f) }
     val done by rememberUpdatedState(onDone)
-    LaunchedEffect(Unit) {
-        delay(45_000)
-        late = true
+    val context = LocalContext.current
+    // acilmayan oyun beklenmeden ana menuye donulur
+    LaunchedEffect(ready) {
+        if (ready) return@LaunchedEffect
+        val log = CapyCrash.logFile(context) ?: return@LaunchedEffect
+        val begin = System.currentTimeMillis()
+        while (true) {
+            delay(5_000)
+            val now = System.currentTimeMillis()
+            val elapsed = now - begin
+            val silent = elapsed > 90_000 && now - log.lastModified() > 180_000
+            if (!silent && elapsed < 480_000) continue
+            if ("Sound engine started" in CapyCrash.tail(log)) {
+                done()
+            } else {
+                CapyCrash.record(context, log, "Oyun çok uzun süre açılmadı.")
+                ProcessPhoenix.triggerRebirth(context)
+            }
+            break
+        }
     }
     LaunchedEffect(ready) {
         while (percent < 100f) {
@@ -228,7 +245,6 @@ fun CapyGameLoading(version: String, ready: Boolean, onDone: () -> Unit) {
                 )
                 Text(version, color = C.mute, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             }
-            if (late && !ready) CapyBtn("Ekran takıldıysa dokun", fontSize = 13, onClick = onDone)
         }
     }
 }

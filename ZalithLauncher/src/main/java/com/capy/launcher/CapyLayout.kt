@@ -42,8 +42,7 @@ object CapyLayout {
     private fun event(name: String): ClickEvent? = when (name) {
         "Sol tık" -> launcher("GLFW_MOUSE_BUTTON_LEFT")
         "Sağ tık" -> launcher("GLFW_MOUSE_BUTTON_RIGHT")
-        // Yusuf Spear modunun tusu
-        "Spear" -> key("GLFW_KEY_R")
+        "Spear" -> launcher("launcher.event.capy_spear")
         "Orta tık" -> launcher("GLFW_MOUSE_BUTTON_MIDDLE")
         "Scroll yukarı" -> launcher("launcher.event.scroll_up")
         "Scroll aşağı" -> launcher("launcher.event.scroll_down")

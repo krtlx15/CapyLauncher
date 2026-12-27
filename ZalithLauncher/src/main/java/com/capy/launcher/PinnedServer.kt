@@ -1,5 +1,6 @@
 package com.capy.launcher
 
+import android.content.Context
 import com.github.steveice10.opennbt.NBTIO
 import com.github.steveice10.opennbt.tag.builtin.CompoundTag
 import com.github.steveice10.opennbt.tag.builtin.ListTag
@@ -14,11 +15,15 @@ object PinnedServer {
     const val NAME = "§6§lCapyCara§e§lNetwork"
     const val ADDRESS = "play.capycara.net"
 
+    @Volatile
+    private var title = NAME
+
     val enabled: Boolean get() = ADDRESS.isNotBlank()
 
     /** Sunucuyu servers.dat dosyasinin basinda tutar. */
-    fun keep(gameDir: File) {
+    fun keep(context: Context, gameDir: File, mc: String) {
         if (!enabled) return
+        title = if (ServerBanner.install(context, gameDir, mc)) ServerBanner.GLYPHS + NAME else NAME
         val file = File(gameDir, "servers.dat")
         pin(file)
         // oyunda silinir veya yeri degisirse liste yeniden acildiginda yine en ustte olur
@@ -42,9 +47,9 @@ object PinnedServer {
             val entries = (old?.get<Tag>("servers") as? ListTag)?.toList().orEmpty()
             val found = entries.filterIsInstance<CompoundTag>().filter { isMine(it) }
             val top = entries.firstOrNull() as? CompoundTag
-            if (found.size == 1 && top === found[0] && (top.get<Tag>("name") as? StringTag)?.value == NAME) return
+            if (found.size == 1 && top === found[0] && (top.get<Tag>("name") as? StringTag)?.value == title) return
             val mine = found.firstOrNull() ?: CompoundTag("")
-            mine.put<StringTag>(StringTag("name", NAME))
+            mine.put<StringTag>(StringTag("name", title))
             mine.put<StringTag>(StringTag("ip", ADDRESS))
             val list = ListTag("servers")
             list.add(mine)

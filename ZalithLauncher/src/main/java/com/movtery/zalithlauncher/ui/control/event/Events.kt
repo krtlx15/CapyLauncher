@@ -81,6 +81,7 @@ fun launcherEvent(
             when (eventKey) {
                 LAUNCHER_EVENT_SWITCH_IME -> onSwitchIME()
                 LAUNCHER_EVENT_SWITCH_MENU -> onSwitchMenu()
+                "launcher.event.capy_spear" -> com.capy.launcher.Spear.press()
                 LAUNCHER_EVENT_TOGGLE_CURSOR -> ControlSettings.mouseControlMode.save(
                     if (ControlSettings.mouseControlMode.getValue() == MouseControlMode.SLIDE) MouseControlMode.CLICK
                     else MouseControlMode.SLIDE

@@ -713,7 +713,13 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
 
     private fun onLauncherExit(exitCode: Int, isSignal: Boolean) {
         stopAllService()
-        if (exitCode != 0) {
+        val handler = vmViewModel.currentLayout?.session?.handler
+        if (exitCode != 0 && handler is GameHandler) {
+            // Capy: eski hata ekrani yerine ana menude aciklanir
+            val log = vmViewModel.currentLayout?.session?.launcher?.getLogFile()
+            if (log != null) com.capy.launcher.CapyCrash.record(this, log)
+            ProcessPhoenix.triggerRebirth(this@VMActivity)
+        } else if (exitCode != 0) {
             val session = vmViewModel.currentLayout?.session
                 ?: error("LaunchSession not initialized")
             showExitMessage(
