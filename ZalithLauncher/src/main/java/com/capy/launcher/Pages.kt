@@ -169,11 +169,13 @@ fun ModsScreen(st: AppState, nav: Nav) {
         Modrinth.fetchTo(v.url, tmp) { pr -> if (hitId.isNotBlank()) status[hitId] = "İniyor %" + pr }
         val sec = ((System.currentTimeMillis() - t0) / 100) / 10.0
         lastDl = sec.toString() + " sn, " + (tmp.length() / 1024) + " KB"
-        val w = st.saveToDownloads(tmp, v.filename)
-        if (toInst && canInst) {
+        val w = if (toInst && canInst) {
             val dir = File(st.instanceDir(cur.name), sub)
             dir.mkdirs()
             tmp.copyTo(File(dir, v.filename), true)
+            cur.name + " instance'ı"
+        } else {
+            st.saveToDownloads(tmp, v.filename)
         }
         tmp.delete()
         w
@@ -249,7 +251,7 @@ fun ModsScreen(st: AppState, nav: Nav) {
         loading = false
         if (err == null && q.isBlank()) prefetch()
     }
-    Shell("mods", "Modlar", "İndirilenler/CapyLauncher klasörüne iner", false, nav, st) {
+    Shell("mods", "Modlar", "Seçili instance'a kurulur", false, nav, st) {
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             // SOL: arama + sonuclar
             Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -292,7 +294,7 @@ fun ModsScreen(st: AppState, nav: Nav) {
                                             status[h.id] = "İniyor…"
                                             val where = doDownload(list[0], h.id)
                                             status[h.id] = "✓ Tamam"
-                                            toast(ctx, "İndirildi: " + where + (if (toInst && canInst) " (instance'a da kuruldu)" else ""))
+                                            toast(ctx, "İndirildi: " + where)
                                         } else {
                                             status.remove(h.id)
                                             pick = PickState(h, list)
@@ -483,7 +485,7 @@ fun ModsScreen(st: AppState, nav: Nav) {
                                         }
                                     }
                                     status[hitId] = "✓ Tamam"
-                                    toast(ctx, "İndirildi: " + count + " dosya (İndirilenler/CapyLauncher)")
+                                    toast(ctx, "İndirildi: " + count + " dosya")
                                 } catch (e: Exception) {
                                     status[hitId] = "Hata"
                                     toast(ctx, "İndirilemedi: " + e.message)

@@ -31,7 +31,6 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.FrameLayout;
 
 import com.movtery.zalithlauncher.game.sdl.SdlBridge;
-import com.movtery.zalithlauncher.ui.control.input.TouchCharInput;
 
 /**
  * SDL 侧软键盘的显式控制器
@@ -144,9 +143,12 @@ final class SdlImeController {
             return;
         }
 
+        // Klavye yalnizca oyuncu klavye tusuna basinca acilir
         if (source == Source.GAME) {
-            TouchCharInput.disableActiveInput();
-        } else if (!mTextInputActive && !mForcedByLauncher) {
+            return;
+        }
+
+        if (!mTextInputActive && !mForcedByLauncher) {
             // 游戏侧文本输入通道关闭（如模组自绘输入界面会主动关闭通道）时，
             // 启动器显式唤起输入法需代为激活 native 通道，否则输入文本无法送达游戏
             if (!SdlBridge.setNativeTextInputActive(true)) {
@@ -155,13 +157,6 @@ final class SdlImeController {
             }
             mForcedByLauncher = true;
             Log.i(TAG, "IME: native text input force-activated by " + source);
-        }
-
-        // 自动弹出被关闭时延迟落编辑视图，但焦点落在隐藏编辑器上会让后续实体键盘输入触发软键盘
-        boolean autoShow = source != Source.GAME || SdlBridge.getSdlImeAutoShowEnabled();
-        if (!autoShow && mEdit == null) {
-            Log.i(TAG, "IME: auto show suppressed by launcher setting, editor deferred");
-            return;
         }
 
         if (mEdit == null) {
@@ -185,11 +180,6 @@ final class SdlImeController {
             Log.i(TAG, "IME: already visible, show by " + source + " ignored");
             return;
         }
-        if (!autoShow) {
-            Log.i(TAG, "IME: auto show suppressed by launcher setting");
-            return;
-        }
-
         InputMethodManager imm = (InputMethodManager) SDLActivity.getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
         imm.showSoftInput(mEdit, 0);
         if (imm.isAcceptingText()) {

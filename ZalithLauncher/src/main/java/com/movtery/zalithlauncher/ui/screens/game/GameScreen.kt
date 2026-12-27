@@ -752,7 +752,7 @@ fun GameScreen(
         }
 
         if (showGameInfo) {
-            CapyGameLoading(version.getVersionName(), onSkip = onInfoBoxClose)
+            CapyGameLoading(version.getVersionName(), ready = gameHandler.gameReady, onDone = onInfoBoxClose)
         }
 
         LogBox(

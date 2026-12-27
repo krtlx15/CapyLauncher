@@ -760,22 +760,22 @@ class AppState(val ctx: Context, val inGame: Boolean = false) {
         return name
     }
 
-    /** Dosyayi telefonun Indirilenler/CapyLauncher klasorune kopyalar. Konum yazisini dondurur. */
+    /** Dosyayi telefonun Indirilenler klasorune kopyalar. Konum yazisini dondurur. */
     fun saveToDownloads(src: File, name: String): String {
         if (Build.VERSION.SDK_INT >= 29) {
             val v = ContentValues()
             v.put(MediaStore.Downloads.DISPLAY_NAME, name)
             v.put(MediaStore.Downloads.MIME_TYPE, "application/octet-stream")
-            v.put(MediaStore.Downloads.RELATIVE_PATH, "Download/CapyLauncher")
+            v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
             val uri = ctx.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v)
                 ?: throw RuntimeException("İndirilenler'e yazılamadı")
             ctx.contentResolver.openOutputStream(uri)?.use { o -> src.inputStream().use { it.copyTo(o) } }
         } else {
-            val d = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "CapyLauncher")
+            val d = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
             d.mkdirs()
             src.copyTo(File(d, name), true)
         }
-        return "İndirilenler/CapyLauncher/" + name
+        return "İndirilenler/" + name
     }
 
     fun getB(key: String, def: Boolean) = sp.getBoolean(key, def)

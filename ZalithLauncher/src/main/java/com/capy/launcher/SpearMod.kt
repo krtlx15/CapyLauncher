@@ -4,6 +4,8 @@ import android.content.Context
 import com.movtery.zalithlauncher.game.version.installed.Version
 import java.io.File
 import java.util.zip.ZipFile
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 /** Spear tusunun calistirdigi Yusuf Spear modu: uygun instance'a oyun acilmadan once konur. */
@@ -11,21 +13,47 @@ object SpearMod {
     private const val ASSET = "capy_spear.jar"
     private const val FILE = "capy-spear.jar"
 
-    fun install(context: Context, version: Version) {
+    suspend fun install(context: Context, version: Version): Unit = withContext(Dispatchers.IO) {
         try {
-            val info = version.getVersionInfo() ?: return
-            if (info.loaderInfos?.any { it.loader.displayName == "Fabric" } != true) return
+            val info = version.getVersionInfo() ?: return@withContext
+            if (info.loaderInfos?.any { it.loader.displayName == "Fabric" } != true) return@withContext
             val mods = File(version.getGameDir(), "mods")
-            val jars = mods.listFiles()?.filter { it.isFile && it.name.endsWith(".jar") }.orEmpty()
+            var jars = jarsIn(mods)
             val target = File(mods, FILE)
-            // Fabric API yoksa mod oyunu actirmaz: o zaman konmaz
-            if (!hasSpears(info.minecraftVersion) || jars.none { modId(it) == "fabric-api" }) {
+            if (!hasSpears(info.minecraftVersion)) {
                 target.delete()
-                return
+                return@withContext
+            }
+            if (jars.none { modId(it) == "fabric-api" }) {
+                downloadFabricApi(mods, info.minecraftVersion)
+                jars = jarsIn(mods)
+            }
+            // Fabric API yoksa mod oyunu actirmaz: o zaman konmaz
+            if (jars.none { modId(it) == "fabric-api" }) {
+                target.delete()
+                return@withContext
             }
             jars.filter { it.name != FILE && modId(it) == "yusuf_spear" }.forEach { it.delete() }
             context.assets.open(ASSET).use { input -> target.outputStream().use { input.copyTo(it) } }
         } catch (e: Exception) {
+        }
+    }
+
+    private fun jarsIn(mods: File) = mods.listFiles()?.filter { it.isFile && it.name.endsWith(".jar") }.orEmpty()
+
+    /** Spear modunun ihtiyaci. Oyuncu kapattiysa (.disabled) dokunulmaz. */
+    private fun downloadFabricApi(mods: File, mc: String) {
+        val off = mods.listFiles()?.any { it.name.startsWith("fabric-api") && it.name.endsWith(".disabled") } == true
+        if (off) return
+        try {
+            val file = Modrinth.versions("fabric-api", mc, "fabric").firstOrNull() ?: return
+            if (file.url.isBlank()) return
+            mods.mkdirs()
+            val part = File(mods, "fabric-api.tmp")
+            Modrinth.fetchTo(file.url, part)
+            if (!part.renameTo(File(mods, file.filename))) part.delete()
+        } catch (e: Exception) {
+            File(mods, "fabric-api.tmp").delete()
         }
     }
 

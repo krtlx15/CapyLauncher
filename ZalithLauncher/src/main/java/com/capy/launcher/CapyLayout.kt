@@ -43,7 +43,7 @@ object CapyLayout {
         "Sol tık" -> launcher("GLFW_MOUSE_BUTTON_LEFT")
         "Sağ tık" -> launcher("GLFW_MOUSE_BUTTON_RIGHT")
         // Yusuf Spear modunun tusu
-        "Spear" -> key("GLFW_KEY_RIGHT_BRACKET")
+        "Spear" -> key("GLFW_KEY_R")
         "Orta tık" -> launcher("GLFW_MOUSE_BUTTON_MIDDLE")
         "Scroll yukarı" -> launcher("launcher.event.scroll_up")
         "Scroll aşağı" -> launcher("launcher.event.scroll_down")

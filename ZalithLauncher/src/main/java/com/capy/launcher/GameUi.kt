@@ -1,5 +1,9 @@
 package com.capy.launcher
 
+import kotlin.math.min
+import kotlin.math.max
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -186,25 +190,45 @@ private fun Modifier.blockTouches(onClick: () -> Unit = {}): Modifier =
 
 /** Oyun ilk kareyi cizene kadar gorunen Capy ekrani. */
 @Composable
-fun CapyGameLoading(version: String, onSkip: () -> Unit) {
+fun CapyGameLoading(version: String, ready: Boolean, onDone: () -> Unit) {
     var late by remember { mutableStateOf(false) }
+    var percent by remember { mutableStateOf(0f) }
+    val done by rememberUpdatedState(onDone)
     LaunchedEffect(Unit) {
-        delay(90_000)
+        delay(45_000)
         late = true
     }
+    LaunchedEffect(ready) {
+        while (percent < 100f) {
+            percent = if (ready) min(100f, percent + 8f)
+            else if (percent < 90f) percent + max(0.4f, (92f - percent) * 0.05f)
+            else min(99f, percent + 0.05f)
+            delay(if (ready) 25L else 80L)
+        }
+        delay(150)
+        done()
+    }
     Box(Modifier.fillMaxSize().background(Color(0xFF140D08)).blockTouches()) {
-        Image(painterResource(R.drawable.capy_scene), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = 0.45f)
+        CapyLoadingVideo(Modifier.fillMaxSize())
         Column(
-            Modifier.align(Alignment.Center),
+            Modifier.align(BiasAlignment(0f, 0.35f)),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Image(painterResource(R.drawable.capy_logo), "Capy Launcher", Modifier.size(150.dp))
-            Text("Oyun açılıyor…", color = C.cream, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
-            Text(version, color = C.mute, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(4.dp))
-            LinearProgressIndicator(Modifier.width(360.dp).height(8.dp), color = C.gold, trackColor = Color(0xFF3A2A1B))
-            if (late) CapyBtn("Ekran takıldıysa dokun", fontSize = 13, onClick = onSkip)
+            Column(
+                Modifier.clip(RoundedCornerShape(14.dp)).background(Color(0xB3140D08)).padding(horizontal = 18.dp, vertical = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text("Oyun açılıyor  %" + percent.toInt(), color = C.cream, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                LinearProgressIndicator(
+                    progress = { percent / 100f },
+                    modifier = Modifier.width(360.dp).height(10.dp),
+                    color = C.gold, trackColor = Color(0xFF3A2A1B)
+                )
+                Text(version, color = C.mute, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            }
+            if (late && !ready) CapyBtn("Ekran takıldıysa dokun", fontSize = 13, onClick = onDone)
         }
     }
 }
