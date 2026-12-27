@@ -138,12 +138,12 @@ fun SwitchRow(label: String, desc: String, value: Boolean, onChange: (Boolean) -
 }
 
 @Composable
-fun SliderRow(label: String, desc: String, value: Int, from: Int, to: Int, unit: String, onDone: (Int) -> Unit) {
+fun SliderRow(label: String, desc: String, value: Int, from: Int, to: Int, unit: String, step: Int = 1, onDone: (Int) -> Unit) {
     var v by remember { mutableStateOf(value.coerceIn(from, to).toFloat()) }
     SetRow(label + ":  " + v.roundToInt() + " " + unit, desc) {
         Slider(
             value = v,
-            onValueChange = { v = it },
+            onValueChange = { v = ((it / step).roundToInt() * step).toFloat() },
             onValueChangeFinished = { onDone(v.roundToInt()) },
             valueRange = from.toFloat()..to.toFloat(),
             colors = SliderDefaults.colors(thumbColor = C.gold, activeTrackColor = C.gold, inactiveTrackColor = Color(0xFF3A2A1B))
@@ -189,9 +189,19 @@ private fun runtimeOptions(first: String): List<Pair<String, String>> =
     listOf("" to first) + RuntimesManager.getRuntimes().filter { it.isCompatible() }
         .map { it.name to ("Java " + it.javaVersion + "  (" + it.name + ")") }
 
-private fun rendererOptions(first: String?): List<Pair<String, String>> =
-    (if (first != null) listOf("" to first) else emptyList()) +
-        Renderers.getRenderers().map { it.getUniqueIdentifier() to it.getRendererName() }
+/** Yalnizca ise yarayan motorlar, yaninda hangi surumler icin oldugu. */
+private val RENDERER_NAMES = linkedMapOf(
+    "e7b90ed6-e518-4d4e-93dc-5c7133cd5b31" to "Krypton  ·  çoğu sürüm (26.2'ye kadar)",
+    "8b52d82d-8f6d-4d3a-a767-dc93f8b72fc7" to "GL4ES  ·  eski sürümler (1.21.4'e kadar)",
+    "acaf8100-bbaf-4d68-b30d-38bf42fcd640" to "MobileGlues  ·  yeni sürümler (1.17+)",
+    "0fa435e2-46df-45c9-906c-b29606aaef00" to "Zink  ·  güçlü cihazlar (26.2'ye kadar)"
+)
+
+private fun rendererOptions(first: String?): List<Pair<String, String>> {
+    val have = Renderers.getRenderers().map { it.getUniqueIdentifier() }.toSet()
+    return (if (first != null) listOf("" to first) else emptyList()) +
+        RENDERER_NAMES.filterKeys { it in have }.map { it.key to it.value }
+}
 
 // ---------------- AYARLAR ----------------
 
@@ -232,7 +242,7 @@ fun SettingsScreen(st: AppState, nav: Nav) {
                             ) { RendererSettings.renderer.save(it) }
                             PickRow(
                                 "Çözünürlük", "Oyun kasıyorsa düşür. %100 yapınca oyun içi düğmeler küçülür.",
-                                RESOLUTIONS, ((RendererSettings.resolutionRatio.getValue() + 5) / 10 * 10).coerceIn(50, 150).toString()
+                                RESOLUTIONS, snapResolution(RendererSettings.resolutionRatio.getValue()).toString()
                             ) { RendererSettings.resolutionRatio.save(it.toInt()) }
                             SwitchRow("Tam ekran", "Oyun çentik dahil bütün ekranı kullanır.", RendererSettings.gameFullScreen.getValue()) { RendererSettings.gameFullScreen.save(it) }
                             SwitchRow("Yüksek yenileme hızı", "Ekran destekliyorsa 60'tan fazla kare.", RendererSettings.requestMaxRefreshRate.getValue()) { RendererSettings.requestMaxRefreshRate.save(it) }

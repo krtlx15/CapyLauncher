@@ -316,7 +316,7 @@ fun MousePointer(
     crossfade: Boolean = false
 ) {
     val defaultRes = when (cursorShape) {
-        CursorShape.Arrow -> R.drawable.img_mouse_pointer_arrow
+        CursorShape.Arrow -> R.drawable.capy_cursor
         CursorShape.IBeam -> R.drawable.img_mouse_pointer_ibeam
         CursorShape.Hand -> R.drawable.img_mouse_pointer_link
         CursorShape.CrossHair -> R.drawable.img_mouse_pointer_crosshair

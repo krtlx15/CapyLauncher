@@ -832,6 +832,7 @@ fun ControlScreen(st: AppState, nav: Nav) {
     var tick by remember { mutableStateOf(0) }
     val saveScope = androidx.compose.runtime.rememberCoroutineScope()
     BackHandler { menuOpen = true }
+    androidx.compose.runtime.LaunchedEffect(Unit) { if (!st.inGame) st.loadLayout(st.layout) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             val msg = try { st.importLayout(uri) } catch (e: Exception) { "Hata: " + e.message }
@@ -877,7 +878,7 @@ fun ControlScreen(st: AppState, nav: Nav) {
         st.keys.add(KeyDef(nid, "Yeni", 440f, REF_H / 2f - 40f, 80f, 80f, ""))
         sel = nid
     }
-    Box(Modifier.fillMaxSize().background(Color(0xFF140D08))) {
+    Box(Modifier.fillMaxSize().background(if (st.inGame) Color(0x66000000) else Color(0xFF140D08))) {
         SceneBg(0.3f, 3)
         BoxWithConstraints(Modifier.fillMaxSize()) {
             // tek olcek: tuval cihaz oraninda, tam ekran, hicbir tus kaymaz
@@ -909,7 +910,7 @@ fun ControlScreen(st: AppState, nav: Nav) {
                             .offset { IntOffset(((offX + k.x * s) * dens).roundToInt(), ((offY + k.y * s) * dens).roundToInt()) }
                             .size((k.w * s).dp, (k.h * s).dp)
                             .clip(shape)
-                            .background(Color(k.bg).copy(alpha = 0.55f * k.alpha))
+                            .background(Color(k.bg).copy(alpha = 0.35f * k.alpha))
                             .then(
                                 if (on) Modifier.border(2.dp, C.gold, shape)
                                 else if (k.stroke > 0f) Modifier.border((k.stroke / 100f * 5f).coerceAtLeast(1f).dp, Color(k.line).copy(alpha = 0.8f), shape)
@@ -1058,7 +1059,7 @@ fun ControlScreen(st: AppState, nav: Nav) {
                         text = { Text("Tuş ekle", color = C.cream, fontWeight = FontWeight.Bold) },
                         onClick = { menuOpen = false; addKey() }
                     )
-                    DropdownMenuItem(
+                    if (!st.inGame) DropdownMenuItem(
                         text = { Text("Düzenler / içe aktar", color = C.cream, fontWeight = FontWeight.Bold) },
                         onClick = { menuOpen = false; layoutsOpen = true }
                     )

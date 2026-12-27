@@ -187,6 +187,7 @@ fun HomeScreen(st: AppState, nav: Nav) {
                     }
                 }
             }
+            if (PinnedServer.enabled) ServerCard(st, nav)
             Row(Modifier.fillMaxWidth().weight(0.64f), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Tile("Kontrol Şeması", "Tuşlarını ekrana yerleştir", "🎮", null, Modifier.weight(1f).fillMaxHeight()) { nav.go("control") }
                 Tile("Launcher Mesajı", "Duyurular burada görünecek", "✉", "Yakında", Modifier.weight(1f).fillMaxHeight(), null)
@@ -413,5 +414,35 @@ fun InstallDrawer(modifier: Modifier) {
             CapyInstall.cancel()
             CapyInstall.panelOpen = false
         }
+    }
+}
+
+/** Sabit sunucu: arka planda resmi, dokununca sunucuya girer. */
+@Composable
+private fun ServerCard(st: AppState, nav: Nav) {
+    Box(
+        Modifier.fillMaxWidth().height(96.dp).card(20).clickable {
+            if (st.instances.isNotEmpty()) {
+                CapyBridge.joinAddress = PinnedServer.ADDRESS
+                nav.go("loading")
+            }
+        }
+    ) {
+        Image(
+            painterResource(com.movtery.zalithlauncher.R.drawable.capy_server), null,
+            Modifier.fillMaxSize(), contentScale = ContentScale.Crop
+        )
+        Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Color(0xE6140D08), Color.Transparent, Color(0xCC140D08)))))
+        Column(Modifier.align(Alignment.CenterStart).padding(start = 20.dp)) {
+            Row {
+                Text("CapyCara", color = Color(0xFFFFAA00), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                Text("Network", color = Color(0xFFFFFF55), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+            }
+            Text(PinnedServer.ADDRESS, color = C.mute, fontSize = 12.sp, maxLines = 1)
+        }
+        Text(
+            "Sunucuya gir  ▶", color = C.gold2, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold,
+            modifier = Modifier.align(Alignment.CenterEnd).padding(end = 20.dp)
+        )
     }
 }

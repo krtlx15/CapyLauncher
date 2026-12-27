@@ -20,6 +20,8 @@ package com.movtery.zalithlauncher.ui.screens.game
 
 import com.capy.launcher.CapyGameLoading
 import com.capy.launcher.CapyGameMenu
+import com.capy.launcher.CapyInGameEditor
+import com.capy.launcher.CapyMenuButton
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -107,7 +109,6 @@ import com.movtery.zalithlauncher.ui.control.gyroscope.isGyroscopeAvailable
 import com.movtery.zalithlauncher.ui.control.hotbarPercentage
 import com.movtery.zalithlauncher.ui.control.input.TextInputMode
 import com.movtery.zalithlauncher.ui.control.mouse.SwitchableMouseLayout
-import com.movtery.zalithlauncher.ui.screens.game.elements.DraggableGameBall
 import com.movtery.zalithlauncher.ui.screens.game.elements.ForceCloseOperation
 import com.movtery.zalithlauncher.ui.screens.game.elements.GameMenuSubscreen
 import com.movtery.zalithlauncher.ui.screens.game.elements.GamepadModePromptDialog
@@ -602,9 +603,11 @@ fun GameScreen(
         getUserName = getAccountName
     )
 
-    LaunchedEffect(viewModel.isEditingLayout, viewModel.gameMenuState) {
+    var capyEditing by remember { mutableStateOf(false) }
+
+    LaunchedEffect(viewModel.isEditingLayout, viewModel.gameMenuState, capyEditing) {
         //向VMActivity同步状态，编辑控制布局或打开游戏菜单时，不会继续处理按键事件
-        val allowKeyHandle = !viewModel.isEditingLayout && viewModel.gameMenuState != MenuState.SHOW
+        val allowKeyHandle = !capyEditing && !viewModel.isEditingLayout && viewModel.gameMenuState != MenuState.SHOW
         eventViewModel.sendEvent(EventViewModel.Event.Game.KeyHandle(allowKeyHandle))
     }
 
@@ -681,7 +684,7 @@ fun GameScreen(
             val controlsOpacity by GameUiSettings.controlsOpacity.flow.collectAsStateWithLifecycle()
             ControlBoxLayout(
                 modifier = Modifier.fillMaxSize(),
-                observedLayout = if (showGameInfo) null else viewModel.observableLayout,
+                observedLayout = if (showGameInfo || capyEditing) null else viewModel.observableLayout,
                 eventHandler = viewModel.eventHandler,
                 checkOccupiedPointers = { viewModel.occupiedPointers.contains(it) },
                 opacity = { (controlsOpacity.toFloat() / 100f).coerceIn(0f, 1f) },
@@ -768,7 +771,16 @@ fun GameScreen(
             onLog = { onLogStateChange(logState.next()) },
             onForceClose = { viewModel.forceCloseState = ForceCloseOperation.Show },
             onResolution = { eventViewModel.sendEvent(EventViewModel.Event.Game.RefreshSize) },
-            onLayout = { viewModel.replaceControlLayout(it) }
+            onLayout = { viewModel.replaceControlLayout(it) },
+            onEditKeys = { capyEditing = true },
+            onSendKey = { code ->
+                viewModel.viewModelScope.launch {
+                    val key = ClickEvent(type = ClickEvent.Type.Key, key = code)
+                    viewModel.onKeyEvent(key, true)
+                    delay(30L.milliseconds)
+                    viewModel.onKeyEvent(key, false)
+                }
+            }
         )
 
         if (ControlSettings.gamepadControl.state) {
@@ -805,36 +817,15 @@ fun GameScreen(
                 )
             }
         } else {
-            if (GameUiSettings.showMenuBall.state && !showGameInfo) {
-                //在这里根据设置决定是否启用帧率捕获协程
-                val showFps = false
-                DisposableEffect(showFps) {
-                    if (showFps) viewModel.startFpsCapture()
-                    onDispose {
-                        viewModel.stopFpsCapture()
-                    }
-                }
+            if (GameUiSettings.showMenuBall.state && !showGameInfo && !capyEditing && viewModel.gameMenuState != MenuState.SHOW) {
+                CapyMenuButton(Modifier.align(Alignment.TopEnd)) { viewModel.switchMenu() }
+            }
+        }
 
-                DraggableGameBall(
-                    position = GameUiSettings.menuBallPos.state,
-                    onPositionChanged = {
-                        GameUiSettings.menuBallPos.updateState(it)
-                    },
-                    onSavePos = {
-                        GameUiSettings.menuBallPos.save()
-                    },
-                    gameFps = { if (showFps) viewModel.gameFps else null },
-                    fpsDisplayMode = GameUiSettings.fpsDisplayMode.state,
-                    fpsHistory = { viewModel.fpsHistory },
-                    fpsMax = { viewModel.fpsMax },
-                    fpsMin = { viewModel.fpsMin },
-                    showMemory = false,
-                    opened = viewModel.gameMenuState == MenuState.SHOW,
-                    alpha = GameUiSettings.menuBallOpacity.state / 100f,
-                    onClick = {
-                        viewModel.switchMenu()
-                    }
-                )
+        if (capyEditing) {
+            CapyInGameEditor(viewModel.currentControlFile) { file ->
+                capyEditing = false
+                file?.let { viewModel.replaceControlLayout(it) }
             }
         }
     }
@@ -846,7 +837,9 @@ fun GameScreen(
             .collect { event ->
                 when (event) {
                     is EventViewModel.Event.Game.OnBack -> {
-                        if (stillLoading) {
+                        if (capyEditing) {
+                            capyEditing = false
+                        } else if (stillLoading) {
                             //yukleme ekraninda geri tusu: oyunu kapatma sorusu
                             viewModel.forceCloseState = ForceCloseOperation.Show
                         } else if (viewModel.isEditingLayout) {

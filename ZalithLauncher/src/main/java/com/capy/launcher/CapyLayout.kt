@@ -70,7 +70,7 @@ object CapyLayout {
             val events = if (isHide) listOf(ClickEvent(ClickEvent.Type.SwitchLayer, mainUuid))
             else maps.mapNotNull { event(it) }
 
-            val bg = Color(k.bg).copy(alpha = (0.55f * k.alpha).coerceIn(0f, 1f))
+            val bg = Color(k.bg).copy(alpha = (0.35f * k.alpha).coerceIn(0f, 1f))
             val line = Color(k.line).copy(alpha = 0.8f)
             val light = 0.299f * Color(k.bg).red + 0.587f * Color(k.bg).green + 0.114f * Color(k.bg).blue > 0.6f
             val content = if (light) Color.Black else Color.White

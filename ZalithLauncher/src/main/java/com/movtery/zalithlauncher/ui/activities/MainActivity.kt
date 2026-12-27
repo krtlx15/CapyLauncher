@@ -277,7 +277,11 @@ class MainActivity : BaseAppCompatActivity() {
                 if (message.startsWith(com.capy.launcher.LAYOUT_ERROR)) {
                     Toast.makeText(this@MainActivity, message, Toast.LENGTH_LONG).show()
                 }
-                launchGameViewModel.tryLaunch()
+                val address = com.capy.launcher.CapyBridge.joinAddress
+                com.capy.launcher.CapyBridge.joinAddress = null
+                val version = com.movtery.zalithlauncher.game.version.installed.VersionsManager.currentVersion.value
+                if (address != null && version != null) launchGameViewModel.quickPlayServer(version, address)
+                else launchGameViewModel.tryLaunch()
             }
         }
         setContent {

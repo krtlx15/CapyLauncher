@@ -142,6 +142,8 @@ class GameLauncher(
             .setInheriting()
             .build()
 
+        com.capy.launcher.PinnedServer.pin(version.getGameDir())
+
         //jna
         jnaDir = findJnaLibraryVersion(gameManifest)?.let { jnaVersion ->
             val abi = Architecture.archAsStringAndroid(Architecture.getDeviceArchitecture())

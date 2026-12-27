@@ -7,6 +7,8 @@ import androidx.compose.runtime.setValue
 /** Capy arayuzu ile oyun cekirdegi arasindaki kopru. MainActivity doldurur. */
 object CapyBridge {
     var play: () -> Unit = {}
+    /** Siradaki oyun acilisinda dogrudan bu sunucuya girilir. */
+    var joinAddress: String? = null
     /** Cekirdegin istedigi Capy sayfasi ("home", "accounts"...). */
     var route by mutableStateOf<String?>(null)
 }

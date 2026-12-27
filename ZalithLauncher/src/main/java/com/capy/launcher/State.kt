@@ -131,7 +131,7 @@ fun tidyKeys(list: List<KeyDef>): List<KeyDef> {
     return out
 }
 
-class AppState(val ctx: Context) {
+class AppState(val ctx: Context, val inGame: Boolean = false) {
     val sp = ctx.getSharedPreferences("capy", Context.MODE_PRIVATE)
     val instances = mutableStateListOf<Inst>()
     var selected by mutableIntStateOf(0)
@@ -148,13 +148,16 @@ class AppState(val ctx: Context) {
         val smallPx = minOf(dmi.widthPixels, dmi.heightPixels).toFloat()
         REF_H = sp.getFloat("refh", (960f * smallPx / bigPx).coerceIn(400f, 700f))
         DP_F = 960f / (bigPx / dmi.density).coerceIn(500f, 2000f)
-        cleanupOldFolders()
-        // cozunurluk bir kereligine %90'a cekilir
-        if (!sp.getBoolean("res90", false)) {
-            RendererSettings.resolutionRatio.save(90)
-            ControlSettings.mouseControlMode.save(MouseControlMode.CLICK)
-            ControlSettings.hideMouse.save(true)
-            sp.edit().putBoolean("res90", true).apply()
+        // oyun surecinde yalnizca tuslar okunur, ayarlara dokunulmaz
+        if (!inGame) {
+            cleanupOldFolders()
+            // cozunurluk bir kereligine %75'e cekilir
+            if (!sp.getBoolean("res75", false)) {
+                RendererSettings.resolutionRatio.save(75)
+                ControlSettings.mouseControlMode.save(MouseControlMode.CLICK)
+                ControlSettings.hideMouse.save(true)
+                sp.edit().putBoolean("res75", true).apply()
+            }
         }
         loadKeys()
     }
@@ -379,7 +382,7 @@ class AppState(val ctx: Context) {
 
     fun saveKeys() {
         val j = keysJson(keys.toList())
-        sp.edit().putString("keys2", j).putString("layout", layout).apply()
+        if (!inGame) sp.edit().putString("keys2", j).putString("layout", layout).apply()
         try {
             layoutFile(layout).writeText(j)
         } catch (e: Exception) {
@@ -389,7 +392,12 @@ class AppState(val ctx: Context) {
     /** Duzeni oyunun okudugu klasore (control_layouts) yazar ve oyunda secili yapar. */
     suspend fun applyLayoutToGame(): String = withContext(Dispatchers.IO) {
         try {
-            val file = writeGameLayout(layout, keys.toList())
+            if (inGame) {
+                writeGameLayout(layout, keys.toList())
+                return@withContext "Tuşlar kaydedildi."
+            }
+            // tuslar oyun icinde degismis olabilir: dosyadaki hali esas alinir
+            val file = writeGameLayout(layout, savedKeys(layout) ?: keys.toList())
             ControlSettings.controlLayout.save(file.name)
             // secili instance'in kendi duzeni varsa onu da guncelle
             val own = VersionsManager.currentVersion.value?.getVersionConfig()?.control.orEmpty()
@@ -416,12 +424,16 @@ class AppState(val ctx: Context) {
 
     /** Instance'a ozel duzen secilince dosyasini oyunun klasorune yazar, dosya adini dondurur. */
     suspend fun exportLayout(name: String): String {
-        val list = if (name == layout) keys.toList() else {
-            val f = layoutFile(name)
-            (if (f.exists()) parseKeys(f.readText()) else null) ?: defaultKeys()
-        }
+        val list = savedKeys(name) ?: if (name == layout) keys.toList() else defaultKeys()
         return writeGameLayout(name, list).name
     }
+
+    private fun savedKeys(name: String): List<KeyDef>? {
+        val f = layoutFile(name)
+        return if (f.exists()) parseKeys(f.readText()) else null
+    }
+
+    fun gameLayoutFile(): File = File(PathManager.DIR_CONTROL_LAYOUTS, "capy_" + safe(layout) + ".json")
 
     fun listLayouts(): List<String> {
         val n = (layoutDir().listFiles() ?: emptyArray()).filter { it.isFile && it.name.endsWith(".json") }
@@ -438,7 +450,7 @@ class AppState(val ctx: Context) {
         keys.clear()
         keys.addAll(tidyKeys(list))
         layout = name
-        sp.edit().putString("layout", name).putString("keys2", keysJson(list)).apply()
+        if (!inGame) sp.edit().putString("layout", name).putString("keys2", keysJson(list)).apply()
         return true
     }
 
