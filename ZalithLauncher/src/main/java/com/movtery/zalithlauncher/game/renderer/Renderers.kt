@@ -49,10 +49,10 @@ object Renderers {
         }
 
         addRenderers(
-            MobileGluesRenderer,
             NGGL4ESRenderer,
             GL4ESRenderer,
             KopperZinkRenderer,
+            MobileGluesRenderer,
             VirGLRenderer,
             FreedrenoRenderer,
             PanfrostRenderer

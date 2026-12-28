@@ -255,34 +255,12 @@ static EGLBoolean proxyEglChooseConfig(EGLDisplay dpy, const EGLint *attrib_list
     return fallbackResult;
 }
 
-// Capy: pencere kuculunce yuzey yenilenir ama cizim parcacigi eskisine bagli kalir
-// ve ekran siyah olur. Cizimden once yeni yuzey ayni parcaciga baglanir.
-static void rebindSurfaceIfNeeded(EGLDisplay dpy, void *surface) {
-    static void *(*getSurface)(EGLint) = NULL;
-    static void *(*getContext)(void) = NULL;
-    static EGLBoolean (*makeCurrent)(EGLDisplay, void *, void *, void *) = NULL;
-    if (makeCurrent == NULL) {
-        const char *path = getenv("SDL_EGL_LIBRARY");
-        void *lib = dlopen(path != NULL ? path : "libEGL.so", RTLD_NOW);
-        if (lib == NULL) return;
-        getSurface = (void *(*)(EGLint)) dlsym(lib, "eglGetCurrentSurface");
-        getContext = (void *(*)(void)) dlsym(lib, "eglGetCurrentContext");
-        makeCurrent = (EGLBoolean (*)(EGLDisplay, void *, void *, void *)) dlsym(lib, "eglMakeCurrent");
-    }
-    if (getSurface == NULL || getContext == NULL || makeCurrent == NULL || surface == NULL) return;
-    void *context = getContext();
-    if (context == NULL || getSurface(0x3059 /* EGL_DRAW */) == surface) return;
-    EGLBoolean ok = makeCurrent(dpy, surface, surface, context);
-    LOG_TO_W("SDL_Hook: window surface changed, rebind result=%d", ok);
-}
-
 static EGLBoolean proxyEglSwapBuffers(EGLDisplay dpy, void *surface) {
     if (sOrigEglSwapBuffers == NULL) {
         LOG_TO_E("SDL_Hook: eglSwapBuffers was not resolved");
         return 0;
     }
     calculateFPS();
-    rebindSurfaceIfNeeded(dpy, surface);
     return sOrigEglSwapBuffers(dpy, surface);
 }
 

@@ -779,11 +779,6 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         nativeWindowFocused = if (hasFocus) 1 else 0
-        // Capy: kucuk pencereden donunce goruntu yuzeyi yeniden boyutlandirilir
-        val texture = gameTextureView
-        if (hasFocus && texture != null && texture.width > 0 && texture.height > 0) {
-            requestRefreshWindowSize(screenSize = referenceScreenSize(fallback = IntSize(texture.width, texture.height)))
-        }
         if (!hasFocus && vmViewModel.currentLayout != null) {
             CallbackBridge.resetInputState()
         }

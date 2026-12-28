@@ -145,9 +145,6 @@ class GameHandler(
                 set("cutoutLeaves", "false")
                 set("improvedTransparency", "false")
                 set("simulationDistance", "5")
-                set("ao", "false")
-                set("mipmapLevels", "0")
-                set("prioritizeChunkUpdates", "0")
             }
 
             loadLanguage(version.getVersionInfo()!!.minecraftVersion)
