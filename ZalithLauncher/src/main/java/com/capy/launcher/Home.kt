@@ -124,13 +124,12 @@ fun HomeScreen(st: AppState, nav: Nav) {
                 )
                 UpdateBox(Modifier.align(Alignment.TopEnd).padding(14.dp))
                 DownloadCounter(Modifier.align(Alignment.BottomEnd).padding(14.dp))
-                Text("Resmi olmayan değiştirilmiş sürüm", color = C.mute, fontSize = 10.sp, modifier = Modifier.align(Alignment.BottomStart).padding(start = 26.dp, bottom = 6.dp))
                 Column(Modifier.align(Alignment.CenterStart).offset(y = 46.dp).padding(26.dp)) {
                     Chip(if (installing) "KURULUYOR…" else if (CapyInstall.error != null) "KURULAMADI" else "SEÇİLİ SÜRÜM")
                     Spacer(Modifier.height(6.dp))
                     val title = if (st.instances.isEmpty() && (installing || CapyInstall.error != null)) CapyInstall.currentName else cur.name
                     Text(title, color = C.cream, fontSize = 38.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
-                    Text("Minecraft Java Edition", color = C.mute, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Minecraft Java Edition  ·  resmi olmayan değiştirilmiş sürüm", color = C.mute, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(14.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         val none = st.instances.isEmpty()
