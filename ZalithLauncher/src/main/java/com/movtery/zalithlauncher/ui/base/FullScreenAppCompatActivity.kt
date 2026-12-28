@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.base
 
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Build.VERSION_CODES
 import android.os.Bundle
@@ -58,6 +59,26 @@ abstract class FullScreenAppCompatActivity : AbstractAppCompatActivity() {
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean =
         windowController.dispatchTouchEvent(event)
+
+    // Capy: kucuk pencereden buyutunce alttaki gezinme cizgisi kalmasin
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) reapplyFullscreen()
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        reapplyFullscreen()
+    }
+
+    override fun onMultiWindowModeChanged(isInMultiWindowMode: Boolean, newConfig: Configuration) {
+        super.onMultiWindowModeChanged(isInMultiWindowMode, newConfig)
+        reapplyFullscreen()
+    }
+
+    private fun reapplyFullscreen() {
+        window.decorView.post { windowController.applyFullscreen() }
+    }
 
     fun refreshIgnoreNotch() {
         windowController.refreshIgnoreNotch()
@@ -212,7 +233,8 @@ private class FullScreenWindow(
         val decorView = window.decorView
         val visibilityChangeListener = OnSystemUiVisibilityChangeListener { visibility: Int ->
             if (!isInMultiWindowMode()) {
-                if ((visibility and View.SYSTEM_UI_FLAG_FULLSCREEN) == 0) {
+                val hidden = View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                if ((visibility and hidden) != hidden) {
                     decorView.systemUiVisibility = (
                             View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                                     or View.SYSTEM_UI_FLAG_FULLSCREEN

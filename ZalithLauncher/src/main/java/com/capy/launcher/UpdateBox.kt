@@ -38,6 +38,9 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 private const val RELEASES = "https://api.github.com/repos/krtlx15/CapyLauncher/releases/latest"
+/** Ekranda gorunen numara 1'den baslar, etiketler guncelleme bozulmasin diye artmaya devam eder. */
+private fun shownVersion(build: Int) = "APK ${build - 35}"
+
 private const val DOWNLOAD = "https://github.com/krtlx15/CapyLauncher/releases/download/"
 
 /** Yayindaki son surumun etiketi ("apk-19"), alinamazsa null. */
@@ -159,8 +162,8 @@ fun UpdateBox(modifier: Modifier) {
     val newer = number != null && BuildConfig.CAPY_BUILD > 0 && number > BuildConfig.CAPY_BUILD
     val red = Color(0xFFFF3B30)
     val shape = RoundedCornerShape(16.dp)
-    val mine = if (BuildConfig.CAPY_BUILD > 0) "apk-" + BuildConfig.CAPY_BUILD else "bilinmiyor"
-    val latest = tag ?: if (checked) "alınamadı" else "…"
+    val mine = if (BuildConfig.CAPY_BUILD > 0) shownVersion(BuildConfig.CAPY_BUILD) else "bilinmiyor"
+    val latest = number?.let(::shownVersion) ?: if (checked) "alınamadı" else "…"
     Column(
         modifier.width(if (newer) 300.dp else 250.dp).clip(shape)
             .background(if (newer) Color(0xFA3A0D0A) else Color(0xE61C130C))

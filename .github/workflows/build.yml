@@ -94,4 +94,4 @@ jobs:
           APK=$(ls ZalithLauncher/build/outputs/apk/debug/*.apk | head -n 1)
           cp "$APK" CapyLauncher.apk
           unzip -tq CapyLauncher.apk
-          gh release create "$TAG" CapyLauncher.apk --target "$GITHUB_SHA" --title "Capy Launcher $TAG" --notes "Debug APK (arm64). Tek dosya, zip yok."
+          gh release create "$TAG" CapyLauncher.apk --target "$GITHUB_SHA" --title "Capy Launcher APK $((CAPY_BUILD - 35))" --notes "Debug APK (arm64). Tek dosya, zip yok."
