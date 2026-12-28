@@ -1137,7 +1137,8 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
     override fun onSurfaceTextureUpdated(surface: SurfaceTexture) {
         captureMagnifierFrame()
         // SDL surumlerinde (26.3+) yerel "ilk goruntu" sinyali gelmiyor, ekrana cizilen kareyi sayiyoruz
-        vmViewModel.currentLayout?.session?.handler?.onGraphicOutput()
+        // Pencere boyutlanirken oyun cizmeden de buraya dusulur, o zaman zaman damgasi sifirdir
+        if (surface.timestamp != 0L) vmViewModel.currentLayout?.session?.handler?.onGraphicOutput()
     }
 
     @Composable
