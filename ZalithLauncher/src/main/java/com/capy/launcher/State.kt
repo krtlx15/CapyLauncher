@@ -168,6 +168,11 @@ class AppState(val ctx: Context, val inGame: Boolean = false) {
                 RendererSettings.renderer.save("e7b90ed6-e518-4d4e-93dc-5c7133cd5b31")
                 sp.edit().putBoolean("krypton31", true).apply()
             }
+            // dosya kontrolu her acilista beklettigi icin kapatilir, sorun olursa Crash.kt geri acar
+            if (!sp.getBoolean("fastStart", false)) {
+                GameSettings.skipGameIntegrityCheck.save(true)
+                sp.edit().putBoolean("fastStart", true).apply()
+            }
             // 8 GB cihazlarda varsayilan 2048 MB bir kereligine 3072'ye cikar
             if (!sp.getBoolean("ram3072", false)) {
                 if (GameSettings.ramAllocation.getValue() == 2048) GameSettings.ramAllocation.save(3072)

@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import com.movtery.zalithlauncher.setting.GameSettings
 import com.movtery.zalithlauncher.utils.file.shareFile
 import java.io.File
 import java.io.RandomAccessFile
@@ -31,6 +32,7 @@ object CapyCrash {
 
     fun opened(context: Context) {
         running(context).delete()
+        GameSettings.skipGameIntegrityCheck.save(true)
     }
 
     fun logFile(context: Context): File? =
@@ -43,6 +45,13 @@ object CapyCrash {
 
     /** Gosterilmemis bir sorun varsa (sebep, log) dondurur ve kaydi siler. */
     fun take(context: Context): Pair<String, File>? {
+        val problem = find(context) ?: return null
+        // acilamayan oyundan sonraki denemede dosyalar kontrol edilip onarilir
+        GameSettings.skipGameIntegrityCheck.save(false)
+        return problem
+    }
+
+    private fun find(context: Context): Pair<String, File>? {
         val failed = failed(context)
         if (failed.exists()) {
             val lines = failed.readText().split("\n")
