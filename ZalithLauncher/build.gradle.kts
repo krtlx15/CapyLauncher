@@ -468,6 +468,7 @@ dependencies {
     implementation(project(":InputMap"))
     implementation(project(":Guide"))
     implementation(project(":PetLib"))
+    implementation(project(":ltw"))
     //NoteWeaver
     implementation(libs.noteweaver.core)
     implementation(libs.noteweaver.android)
