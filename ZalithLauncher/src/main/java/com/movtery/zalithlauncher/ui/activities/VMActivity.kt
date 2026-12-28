@@ -458,6 +458,9 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
     private var surfaceGeneration = 0L
     private var surfaceLaunchJob: Job? = null
 
+    // Capy: oyun calisirken goruntu yuzeyi birakilmaz, kucuk pencerede ayni yuzey geri takilir
+    private var keptSurfaceTexture: SurfaceTexture? = null
+
 
     // Loading 期间仅记录窗口状态，CallbackBridge 就绪后再统一同步
     private var nativeWindowFocused = 0
@@ -918,6 +921,8 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
 
     override fun onDestroy() {
         cancelPendingSurfaceLaunch()
+        keptSurfaceTexture?.release()
+        keptSurfaceTexture = null
         availableSurfaceTexture = null
         surfaceGeneration++
         getSystemService(DisplayManager::class.java)?.unregisterDisplayListener(displayListener)
@@ -1074,6 +1079,14 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
     }
 
     override fun onSurfaceTextureAvailable(surface: SurfaceTexture, width: Int, height: Int) {
+        val kept = keptSurfaceTexture
+        val textureView = gameTextureView
+        if (kept != null && textureView != null) {
+            keptSurfaceTexture = null
+            textureView.setSurfaceTexture(kept)
+            requestRefreshWindowSize(screenSize = referenceScreenSize(fallback = IntSize(width, height)))
+            return
+        }
         surfaceGeneration++
         availableSurfaceTexture = surface
 
@@ -1102,6 +1115,10 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
     }
 
     override fun onSurfaceTextureDestroyed(surface: SurfaceTexture): Boolean {
+        if (vmViewModel.isRunning && !isFinishing) {
+            keptSurfaceTexture = surface
+            return false
+        }
         surfaceGeneration++
         if (availableSurfaceTexture === surface) availableSurfaceTexture = null
         cancelPendingSurfaceLaunch()

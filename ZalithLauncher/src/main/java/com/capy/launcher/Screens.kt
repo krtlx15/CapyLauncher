@@ -74,6 +74,7 @@ import com.movtery.zalithlauncher.setting.LauncherSettings
 import com.movtery.zalithlauncher.setting.RendererSettings
 import com.movtery.zalithlauncher.setting.enums.MouseControlMode
 import com.movtery.zalithlauncher.setting.unit.getOrMin
+import com.movtery.zalithlauncher.utils.file.shareFile
 import com.movtery.zalithlauncher.utils.platform.getMaxMemoryForSettings
 import java.io.File
 import kotlin.math.roundToInt
@@ -266,6 +267,13 @@ fun SettingsScreen(st: AppState, nav: Nav) {
                             SwitchRow("Her instance ayrı klasör", "Modlar ve dünyalar birbirine karışmaz.", GameSettings.versionIsolation.getValue()) { GameSettings.versionIsolation.save(it) }
                             SwitchRow("Dosya kontrolünü atla", "Oyun daha hızlı açılır ama bozuk dosya fark edilmez.", GameSettings.skipGameIntegrityCheck.getValue()) { GameSettings.skipGameIntegrityCheck.save(it) }
                             SwitchRow("Oyun açılırken günlüğü göster", "", GameSettings.showLogAutomatic.getValue()) { GameSettings.showLogAutomatic.save(it) }
+                            SetRow("Son oyun logu", "Sorun olursa bunu gönder.") {
+                                CapyBtn("Logu paylaş") {
+                                    val log = VersionsManager.currentVersion.value?.getLatestLog()
+                                    if (log != null && log.isFile) shareFile(ctx, log)
+                                    else toast(ctx, "Henüz log yok")
+                                }
+                            }
                         }
                         "Kontroller" -> {
                             CapyBtn("Ekran tuşlarını düzenle", Modifier.fillMaxWidth(), primary = true) { nav.go("control") }
