@@ -163,6 +163,9 @@ class AppState(val ctx: Context, val inGame: Boolean = false) {
                 RendererSettings.resolutionRatio.save(75)
                 sp.edit().putBoolean("res75", true).apply()
             }
+            // listeden kaldirilan bir motor secili kaldiysa MobileGlues'a gecilir
+            val engines = listOf("acaf8100-bbaf-4d68-b30d-38bf42fcd640", "e7b90ed6-e518-4d4e-93dc-5c7133cd5b31", "8b52d82d-8f6d-4d3a-a767-dc93f8b72fc7")
+            if (RendererSettings.renderer.getValue() !in engines) RendererSettings.renderer.save(engines.first())
             // 8 GB cihazlarda varsayilan 2048 MB bir kereligine 3072'ye cikar
             if (!sp.getBoolean("ram3072", false)) {
                 if (GameSettings.ramAllocation.getValue() == 2048) GameSettings.ramAllocation.save(3072)

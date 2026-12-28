@@ -15,7 +15,7 @@ Android için Minecraft Java Edition başlatıcısı. **CapyCaraNetwork** (`play
 |---|---|
 | Başlatıcı | Sürüm kurma, instance'lar, uygulama içinden güncelleme |
 | Kontroller | Dokunmatik tuş düzenleyici, imleç ayarları, jiroskop |
-| Oyun menüsü | Sağdan açılan ayar paneli, FPS Modu, 7 görüntü motoru |
+| Oyun menüsü | Sağdan açılan ayar paneli, FPS Modu, 3 görüntü motoru |
 | Modlar | Modrinth'ten mod indirme, "Sizin Modlarınız" sekmesi |
 | Spear | Lunge mızrağını tek tuşla kullanma (26.x, sunucu kuralları engelleyebilir) |
 | Sunucu | CapyCaraNetwork listeye hazır eklenmiş gelir |
@@ -42,7 +42,5 @@ Capy Launcher adı, logosu ve krtlx15'e ait görseller ve paketler için [ASSETS
 ## Emeği geçenler
 
 Capy Launcher, [Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2) (© MovTery ve katkıda bulunanlar, GPL-3.0) üzerine kurulmuş **resmi olmayan değiştirilmiş bir sürümdür**. Oyun çekirdeği [PojavLauncher](https://github.com/PojavLauncherTeam/PojavLauncher) çalışmasına dayanır. Kullanılan diğer kütüphanelerin lisansları uygulamada **Bilgi → Lisanslar ve emeği geçenler** bölümündedir.
-
-Görüntü motorlarından [LTW](https://github.com/MojoLauncher/LTW) LGPL-3.0 ile kullanılır.
 
 Minecraft, Mojang AB'nin markasıdır. Bu proje Mojang veya Microsoft ile bağlantılı değildir.
