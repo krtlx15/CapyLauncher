@@ -121,7 +121,7 @@ object CapyLayout {
                 visibilityType = VisibilityType.ALWAYS,
                 _clickEvents = events,
                 isSwipple = false,
-                isPenetrable = maps.any { it == "Sol tık" || it == "Sağ tık" },
+                isPenetrable = false,
                 isToggleable = k.toggle
             )
             if (isHide) gui.add(button) else main.add(button)

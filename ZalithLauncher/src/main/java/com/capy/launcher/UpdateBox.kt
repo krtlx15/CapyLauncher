@@ -56,13 +56,12 @@ private suspend fun latestTag(): String? = withContext(Dispatchers.IO) {
     }
 }
 
-/** Eski surumler Capy-Core'da kaldigi icin iki depo da sayilir. */
-private val REPOS = listOf("krtlx15/CapyLauncher", "krtlx15/Capy-Core")
+private const val REPO = "krtlx15/CapyLauncher"
 
-private fun repoDownloads(repo: String): Long {
+private fun repoDownloads(): Long {
     var total = 0L
     for (page in 1..10) {
-        val c = URL("https://api.github.com/repos/$repo/releases?per_page=100&page=$page").openConnection() as HttpURLConnection
+        val c = URL("https://api.github.com/repos/$REPO/releases?per_page=100&page=$page").openConnection() as HttpURLConnection
         c.connectTimeout = 10_000
         c.readTimeout = 10_000
         val list = try {
@@ -81,8 +80,7 @@ private fun repoDownloads(repo: String): Long {
 
 /** Tum surumlerin toplam indirilme sayisi, alinamazsa null. */
 private suspend fun downloadCount(): Long? = withContext(Dispatchers.IO) {
-    val counts = REPOS.mapNotNull { runCatching { repoDownloads(it) }.getOrNull() }
-    if (counts.isEmpty()) null else counts.sum()
+    runCatching { repoDownloads() }.getOrNull()
 }
 
 /** Ana menu kosesindeki indirme sayaci. */

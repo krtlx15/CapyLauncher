@@ -428,7 +428,7 @@
                         }
                     ],
                     "isSwipple": false,
-                    "isPenetrable": true,
+                    "isPenetrable": false,
                     "isToggleable": false
                 },
                 {
@@ -468,7 +468,7 @@
                         }
                     ],
                     "isSwipple": false,
-                    "isPenetrable": true,
+                    "isPenetrable": false,
                     "isToggleable": false
                 },
                 {

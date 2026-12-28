@@ -134,7 +134,7 @@
             android:screenOrientation="sensorLandscape" />
         <activity
             android:name=".ui.activities.VMActivity"
-            android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation"
+            android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation|density|uiMode|fontScale|layoutDirection|colorMode|touchscreen|locale"
             android:process=":game"
             android:launchMode="standard"
             android:screenOrientation="sensorLandscape" />
