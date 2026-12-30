@@ -173,6 +173,10 @@ class AppState(val ctx: Context, val inGame: Boolean = false) {
                 GameSettings.skipGameIntegrityCheck.save(true)
                 sp.edit().putBoolean("fastStart", true).apply()
             }
+            if (!sp.getBoolean("gesturesOn", false)) {
+                ControlSettings.gestureControl.save(true)
+                sp.edit().putBoolean("gesturesOn", true).apply()
+            }
             // 8 GB cihazlarda varsayilan 2048 MB bir kereligine 3072'ye cikar
             if (!sp.getBoolean("ram3072", false)) {
                 if (GameSettings.ramAllocation.getValue() == 2048) GameSettings.ramAllocation.save(3072)

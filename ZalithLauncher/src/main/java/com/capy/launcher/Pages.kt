@@ -419,8 +419,8 @@ fun ControlScreen(st: AppState, nav: Nav) {
         st.keys.add(KeyDef(nid, "Yeni", 440f, REF_H / 2f - 40f, 80f, 80f, ""))
         sel = nid
     }
-    Box(Modifier.fillMaxSize().background(if (st.inGame) Color(0x66000000) else Color(0xFF140D08))) {
-        SceneBg(0.3f, 3)
+    Box(Modifier.fillMaxSize().background(if (st.inGame) Color(0x1A000000) else Color(0xFF140D08))) {
+        if (!st.inGame) SceneBg(0.3f, 3)
         BoxWithConstraints(Modifier.fillMaxSize()) {
             // tek olcek: tuval cihaz oraninda, tam ekran, hicbir tus kaymaz
             // tuval tam pencereyi kaplar: tuslar ekranin en ust/alt/yan kenarina tam yapisabilir
@@ -455,6 +455,7 @@ fun ControlScreen(st: AppState, nav: Nav) {
                             .then(
                                 if (on) Modifier.border(2.dp, C.gold, shape)
                                 else if (k.stroke > 0f) Modifier.border((k.stroke / 100f * 5f).coerceAtLeast(1f).dp, Color(k.line).copy(alpha = 0.8f), shape)
+                                else if (st.inGame) Modifier.border(1.dp, Color.White.copy(alpha = 0.45f), shape)
                                 else Modifier
                             )
                             .pointerInput(k0.id, s) {

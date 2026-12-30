@@ -18,6 +18,8 @@
 
 package com.movtery.layer_controller.observable
 
+import android.os.Handler
+import android.os.Looper
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -68,6 +70,10 @@ class ObservableNormalData(data: NormalData) : ObservableWidget() {
         eventHandler: EventHandler,
         allLayers: List<ObservableControlLayer>
     ) {
+        if (isTapCombo()) {
+            tap(eventHandler)
+            return
+        }
         when (behavior) {
             is InteractionBehavior.Toggle -> isPressed = !isPressed
             else -> {
@@ -91,6 +97,25 @@ class ObservableNormalData(data: NormalData) : ObservableWidget() {
             )
             true
         }
+    }
+
+    /** F3 kombinasyonlari (F3+B gibi) basili kalmaz; yoksa sonraki tus F3 ile birlikte algilanir. F3+F4 secim ekrani icin basili kalir. */
+    private fun isTapCombo(): Boolean {
+        val keys = clickEvents.filter { it.type == ClickEvent.Type.Key }.map { it.key }
+        return keys.size > 1 && "GLFW_KEY_F3" in keys && "GLFW_KEY_F4" !in keys
+    }
+
+    private fun tap(eventHandler: EventHandler) {
+        if (isPressed) return
+        isPressed = true
+        eventHandler.onKeyPressed(clickEvents, true)
+        // oyun F3'u tus durumundan okur: hemen birakilirsa kombinasyon algilanmayabilir
+        Handler(Looper.getMainLooper()).postDelayed({
+            if (isPressed) {
+                isPressed = false
+                eventHandler.onKeyPressed(clickEvents, false)
+            }
+        }, 120)
     }
 
     override val internalRenderPosition: ButtonPosition
@@ -174,7 +199,7 @@ class ObservableNormalData(data: NormalData) : ObservableWidget() {
         eventHandler: EventHandler,
         allLayers: List<ObservableControlLayer>
     ) {
-        if (behavior is InteractionBehavior.Toggle || !isPressed) return
+        if (isTapCombo() || behavior is InteractionBehavior.Toggle || !isPressed) return
         isPressed = false
         eventHandler.onKeyPressed(clickEvents, isPressed)
     }

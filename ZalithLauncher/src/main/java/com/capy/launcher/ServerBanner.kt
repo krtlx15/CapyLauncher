@@ -14,12 +14,13 @@ object ServerBanner {
     private const val ENTRY = "\"file/$PACK\""
 
     /** Sunucu adinin basina eklenecek karakterler; resim kullanilamiyorsa bos. */
-    const val GLYPHS = "§f\uE000\uF801\uE001\uF802"
+    const val GLYPHS = "§f\uF803\uE002\uF801\uE000\uF801\uE001\uF802"
 
     private const val FONT = """{"providers":[
+{"type":"bitmap","file":"capy:font/server_0.png","height":32,"ascent":8,"chars":["\uE002"]},
 {"type":"bitmap","file":"capy:font/server_1.png","height":32,"ascent":8,"chars":["\uE000"]},
 {"type":"bitmap","file":"capy:font/server_2.png","height":32,"ascent":8,"chars":["\uE001"]},
-{"type":"space","advances":{"\uF801":-1,"\uF802":-271}}
+{"type":"space","advances":{"\uF801":-1,"\uF802":-271,"\uF803":-35}}
 ]}"""
 
     private const val META = """{"pack":{"description":"CapyCaraNetwork","min_format":65,"max_format":1000}}"""
@@ -46,7 +47,7 @@ object ServerBanner {
             }
             put("pack.mcmeta", META.toByteArray())
             put("assets/minecraft/font/default.json", FONT.toByteArray())
-            for (i in 1..2) {
+            for (i in 0..2) {
                 put("assets/capy/textures/font/server_$i.png", context.assets.open("server_$i.png").use { it.readBytes() })
             }
         }

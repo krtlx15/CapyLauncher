@@ -1,13 +1,11 @@
 package com.capy.launcher
 
 import androidx.compose.animation.ExperimentalAnimationApi
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.border
@@ -27,7 +25,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -91,18 +88,17 @@ fun CapyMenuButton(modifier: Modifier, onClick: () -> Unit) {
 private enum class MenuPage { MAIN, SETTINGS }
 
 @Composable
-private fun MenuItem(label: String, modifier: Modifier, color: Color = C.cream, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
+private fun MenuItem(label: String, color: Color = C.cream, onClick: () -> Unit) {
     Box(
-        modifier.height(64.dp).clip(shape).background(Color(0xFF3A2A1B)).border(1.5.dp, C.line, shape)
-            .clickable(onClick = onClick).padding(horizontal = 10.dp),
-        contentAlignment = Alignment.Center
+        Modifier.fillMaxWidth().height(40.dp).clip(RoundedCornerShape(10.dp)).background(Color(0x14FFFFFF))
+            .clickable(onClick = onClick).padding(horizontal = 12.dp),
+        contentAlignment = Alignment.CenterStart
     ) {
-        Text(label, color = color, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+        Text(label, color = color, fontSize = 14.sp, fontWeight = FontWeight.Bold)
     }
 }
 
-/** Oyun icindeki Capy menusu (sagdan kayarak gelir). */
+/** Oyun icindeki kucuk Capy menusu. */
 @OptIn(ExperimentalAnimationApi::class)
 @Composable
 fun CapyGameMenu(
@@ -123,48 +119,47 @@ fun CapyGameMenu(
         (PathManager.DIR_CONTROL_LAYOUTS.listFiles() ?: emptyArray())
             .filter { it.isFile && it.name.endsWith(".json") }.sortedBy { it.name }
     }
-    // ayarlarda arka plan kararmaz: cozunurluk degisikligi hemen gorulsun
-    val dim = if (page == MenuPage.SETTINGS) Color.Transparent else Color(0x66000000)
-    AnimatedVisibility(visibleState = shown, enter = fadeIn(tween(180)), exit = fadeOut(tween(220))) {
+    AnimatedVisibility(visibleState = shown, enter = fadeIn(tween(150)), exit = fadeOut(tween(150))) {
     val motion = this
-    BoxWithConstraints(Modifier.fillMaxSize().background(dim).blockTouches(onClose)) {
-        // ana uygulamadaki gibi 1000dp genislige gore olceklenir
+    // oyun kararmaz; menu disina dokununca kapanir
+    BoxWithConstraints(Modifier.fillMaxSize().blockTouches(onClose)) {
         val base = LocalDensity.current
-        val scale = (maxWidth.value / 1000f).coerceIn(0.7f, 2.5f)
+        val scale = (maxWidth.value / 1000f).coerceIn(0.7f, 1f)
         CompositionLocalProvider(LocalDensity provides Density(base.density * scale, base.fontScale)) {
-        val shape = RoundedCornerShape(topStart = 24.dp, bottomStart = 24.dp)
+        val shape = RoundedCornerShape(16.dp)
         val slide = with(motion) {
             Modifier.animateEnterExit(
-                enter = slideInHorizontally(spring(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow)) { it },
-                exit = slideOutHorizontally(tween(200)) { it }
+                enter = slideInVertically(tween(150)) { -it / 6 },
+                exit = slideOutVertically(tween(150)) { -it / 6 }
             )
         }
+        val main = page == MenuPage.MAIN
         Column(
-            slide.align(Alignment.CenterEnd)
-                .width(if (page == MenuPage.MAIN) 340.dp else 440.dp)
-                .fillMaxHeight()
+            slide.align(if (main) Alignment.TopCenter else Alignment.TopEnd)
+                .padding(top = 34.dp, end = 10.dp, bottom = 10.dp)
+                .width(if (main) 230.dp else 330.dp)
+                .heightIn(max = 430.dp)
                 .clip(shape)
-                .background(Color(0xF21C130C)).border(2.dp, C.gold, shape)
-                .blockTouches().verticalScroll(rememberScrollState()).padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+                .background(Color(0xD91C130C)).border(1.dp, C.line, shape)
+                .blockTouches().verticalScroll(rememberScrollState()).padding(10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            if (page != MenuPage.MAIN) {
+            if (!main) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         "Oyun ayarları",
-                        color = C.gold2, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f)
+                        color = C.gold2, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f)
                     )
-                    CapyBtn("Geri", fontSize = 13) { page = MenuPage.MAIN }
+                    CapyBtn("Geri", fontSize = 12) { page = MenuPage.MAIN }
                 }
             }
             when (page) {
                 MenuPage.MAIN -> {
-                    Text("Capy Menü", color = C.gold2, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
-                    MenuItem("▶  Oyuna dön", Modifier.fillMaxWidth(), C.gold2, onClose)
-                    MenuItem("Oyun ayarları", Modifier.fillMaxWidth()) { page = MenuPage.SETTINGS }
-                    MenuItem("Tuşları düzenle", Modifier.fillMaxWidth()) { onClose(); onEditKeys() }
-                    MenuItem("Oyun günlüğü", Modifier.fillMaxWidth()) { onClose(); onLog() }
-                    MenuItem("Oyunu zorla kapat", Modifier.fillMaxWidth(), C.bad) { onClose(); onForceClose() }
+                    MenuItem("▶  Oyuna dön", C.gold2, onClose)
+                    MenuItem("Oyun ayarları") { page = MenuPage.SETTINGS }
+                    MenuItem("Tuşları düzenle") { onClose(); onEditKeys() }
+                    MenuItem("Oyun günlüğü") { onClose(); onLog() }
+                    MenuItem("Oyunu zorla kapat", C.bad) { onClose(); onForceClose() }
                 }
                 MenuPage.SETTINGS -> {
                     SliderRow("Çözünürlük", "", snapResolution(RendererSettings.resolutionRatio.getValue()), 50, 150, "%", step = 5) {

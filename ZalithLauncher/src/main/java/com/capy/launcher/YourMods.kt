@@ -2,6 +2,17 @@ package com.capy.launcher
 
 import android.content.Context
 import android.graphics.BitmapFactory
+import android.net.Uri
+import android.provider.OpenableColumns
+import android.util.Base64
+import android.util.Base64OutputStream
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.material3.AlertDialog
+import androidx.compose.ui.graphics.Color
+import org.json.JSONObject
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -57,7 +68,9 @@ private fun icon(context: Context, pack: Pack) = try {
     null
 }
 
-private const val SHARED = "https://api.github.com/repos/krtlx15/CapyLauncher/contents/yourmods"
+private const val OLD_LIST = "https://api.github.com/repos/krtlx15/CapyLauncher/contents/yourmods"
+private const val MODS_LIST = "https://api.github.com/repos/krtlx15/CapyMods/contents"
+private const val MAX_UPLOAD = 25L * 1024 * 1024
 
 private class Shared(val name: String, val size: Long, val url: String) {
     val folder = when {
@@ -67,25 +80,107 @@ private class Shared(val name: String, val size: Long, val url: String) {
     }
 }
 
-/** Depodaki yourmods klasorundeki dosyalar. Internet yoksa son alinan liste kullanilir. */
-private fun sharedFiles(context: Context): List<Shared>? {
-    val saved = File(context.filesDir, "yourmods.json")
+/** Yukleme anahtari yalnizca sahibinin cihazinda, yedege girmeyen klasorde durur. */
+private fun tokenFile(context: Context) = File(context.noBackupFilesDir, "capy_upload")
+
+private fun savedToken(context: Context) = runCatching { tokenFile(context).readText().trim() }.getOrDefault("")
+
+private fun github(url: String, token: String): HttpURLConnection {
+    val c = URL(url).openConnection() as HttpURLConnection
+    c.connectTimeout = 10_000
+    c.readTimeout = 30_000
+    c.useCaches = false
+    c.setRequestProperty("Accept", "application/vnd.github+json")
+    if (token.isNotEmpty()) c.setRequestProperty("Authorization", "Bearer $token")
+    return c
+}
+
+/** Klasor listesi; depo bos veya yoksa bos liste, baglanti yoksa son alinan liste. */
+private fun listing(context: Context, url: String, cache: String, token: String): JSONArray? {
+    val saved = File(context.filesDir, cache)
     val text = runCatching {
-        val c = URL(SHARED).openConnection() as HttpURLConnection
-        c.connectTimeout = 10_000
-        c.readTimeout = 10_000
+        val c = github(url, token)
         try {
-            c.inputStream.bufferedReader().readText().also { saved.writeText(it) }
+            if (c.responseCode == 404) "[]"
+            else c.inputStream.bufferedReader().readText().also { saved.writeText(it) }
         } finally {
             c.disconnect()
         }
     }.getOrNull() ?: runCatching { saved.readText() }.getOrNull() ?: return null
-    return runCatching {
-        val list = JSONArray(text)
-        List(list.length()) { list.getJSONObject(it) }
-            .filter { it.getString("name").let { n -> n.endsWith(".jar", true) || n.endsWith(".zip", true) } }
-            .map { Shared(it.getString("name"), it.getLong("size"), it.getString("download_url")) }
-    }.getOrNull()
+    return runCatching { JSONArray(text) }.getOrNull()
+}
+
+private fun sharedFiles(context: Context): List<Shared>? {
+    val token = savedToken(context)
+    val lists = listOfNotNull(
+        listing(context, MODS_LIST, "capymods.json", token),
+        listing(context, OLD_LIST, "yourmods.json", "")
+    )
+    if (lists.isEmpty()) return null
+    return lists.flatMap { list -> List(list.length()) { list.getJSONObject(it) } }
+        .filter { it.getString("name").let { n -> n.endsWith(".jar", true) || n.endsWith(".zip", true) } }
+        .map { Shared(it.getString("name"), it.getLong("size"), it.getString("download_url")) }
+        .distinctBy { it.name }
+}
+
+private fun displayName(context: Context, uri: Uri): String =
+    context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+        if (it.moveToFirst()) it.getString(0) else null
+    } ?: throw RuntimeException("dosya adı okunamadı")
+
+/** Secilen dosyayi CapyMods deposuna ekler; ayni adli dosya varsa uzerine yazar. */
+private fun upload(context: Context, uri: Uri): String {
+    val token = savedToken(context)
+    val name = displayName(context, uri).replace(Regex("[^A-Za-z0-9._+()\\[\\] -]"), "_")
+    if (!name.endsWith(".jar", true) && !name.endsWith(".zip", true)) throw RuntimeException("yalnızca .jar veya .zip")
+    val body = File(context.cacheDir, "upload.json")
+    val url = "$MODS_LIST/" + Uri.encode(name)
+    try {
+        val old = github(url, token).run {
+            try {
+                if (responseCode == 200) JSONObject(inputStream.bufferedReader().readText()).getString("sha") else null
+            } finally {
+                disconnect()
+            }
+        }
+        body.outputStream().use { out ->
+            val head = JSONObject().put("message", "Add $name")
+            if (old != null) head.put("sha", old)
+            out.write((head.toString().dropLast(1) + ",\"content\":\"").toByteArray())
+            val encoded = Base64OutputStream(out, Base64.NO_WRAP or Base64.NO_CLOSE)
+            var total = 0L
+            (context.contentResolver.openInputStream(uri) ?: throw RuntimeException("dosya açılamadı")).use { input ->
+                val buffer = ByteArray(65536)
+                while (true) {
+                    val n = input.read(buffer)
+                    if (n < 0) break
+                    total += n
+                    if (total > MAX_UPLOAD) throw RuntimeException("dosya 25 MB'den büyük")
+                    encoded.write(buffer, 0, n)
+                }
+            }
+            encoded.close()
+            out.write("\"}".toByteArray())
+        }
+        val c = github(url, token)
+        try {
+            c.requestMethod = "PUT"
+            c.doOutput = true
+            c.setRequestProperty("Content-Type", "application/json")
+            c.setFixedLengthStreamingMode(body.length())
+            c.outputStream.use { out -> body.inputStream().use { it.copyTo(out) } }
+            when (c.responseCode) {
+                200, 201 -> Unit
+                401, 403, 404 -> throw RuntimeException("anahtar geçersiz veya CapyMods deposuna izni yok")
+                else -> throw RuntimeException("GitHub hatası " + c.responseCode)
+            }
+        } finally {
+            c.disconnect()
+        }
+    } finally {
+        body.delete()
+    }
+    return name
 }
 
 private fun downloadShared(file: Shared, target: File) {
@@ -101,6 +196,7 @@ private fun downloadShared(file: Shared, target: File) {
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun SharedList(st: AppState) {
     val ctx = LocalContext.current
@@ -112,11 +208,61 @@ private fun SharedList(st: AppState) {
     var loading by remember { mutableStateOf(true) }
     var busy by remember { mutableStateOf<String?>(null) }
     var tick by remember { mutableStateOf(0) }
-    LaunchedEffect(Unit) {
+    var token by remember { mutableStateOf(savedToken(ctx)) }
+    var askToken by remember { mutableStateOf(false) }
+    var typed by remember { mutableStateOf("") }
+    var uploading by remember { mutableStateOf(false) }
+    LaunchedEffect(tick) {
         files = withContext(Dispatchers.IO) { sharedFiles(ctx) }
         loading = false
     }
-    Text("krtlx_15 paylaşımları", color = C.gold2, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            uploading = true
+            scope.launch {
+                try {
+                    val name = withContext(Dispatchers.IO) { upload(ctx, uri) }
+                    toast(ctx, "Eklendi: $name")
+                } catch (e: Exception) {
+                    toast(ctx, "Yüklenemedi: " + e.message)
+                }
+                uploading = false
+                tick++
+            }
+        }
+    }
+    Text(
+        "krtlx_15 paylaşımları", color = C.gold2, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold,
+        modifier = Modifier.combinedClickable(onClick = {}, onLongClick = { typed = ""; askToken = true })
+    )
+    Text("Doğrulanmış, oyunu iyileştiren modunu burada paylaşmak istersen krtlx_15'e (Instagram) danış.", color = C.cream, fontSize = 13.sp)
+    if (token.isNotEmpty()) {
+        CapyBtn(if (uploading) "Yükleniyor…" else "+ Mod / paket ekle", Modifier.fillMaxWidth(), primary = true, enabled = !uploading, fontSize = 14) {
+            picker.launch(arrayOf("*/*"))
+        }
+    }
+    if (askToken) {
+        AlertDialog(
+            onDismissRequest = { askToken = false },
+            containerColor = Color(0xFF2D2016),
+            title = { Text("Yükleme anahtarı", color = C.cream, fontWeight = FontWeight.ExtraBold) },
+            text = { CapyField(typed, { typed = it.trim() }, "github_pat_…", Modifier.fillMaxWidth()) },
+            confirmButton = {
+                CapyBtn("Kaydet", primary = true, enabled = typed.isNotEmpty()) {
+                    tokenFile(ctx).writeText(typed)
+                    token = typed
+                    askToken = false
+                }
+            },
+            dismissButton = {
+                CapyBtn(if (token.isEmpty()) "Kapat" else "Anahtarı sil") {
+                    tokenFile(ctx).delete()
+                    token = ""
+                    askToken = false
+                }
+            }
+        )
+    }
     Text("Dosya adındaki sürüm seçili sürümüne uymuyorsa oyun açılmayabilir.", color = C.mute, fontSize = 12.sp)
     val list = files
     if (loading) Text("Yükleniyor…", color = C.mute, fontSize = 13.sp)

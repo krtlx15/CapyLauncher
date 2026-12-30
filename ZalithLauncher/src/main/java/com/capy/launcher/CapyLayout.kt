@@ -124,7 +124,7 @@ object CapyLayout {
                 isPenetrable = false,
                 isToggleable = k.toggle
             )
-            if (isHide) gui.add(button) else main.add(button)
+            if (isHide || "Fare aç/kapa" in maps) gui.add(button) else main.add(button)
         }
 
         fun layer(layerName: String, uuid: String, buttons: List<NormalData>) = ControlLayer(
