@@ -19,6 +19,8 @@
 package org.libsdl.app;
 
 import static android.text.InputType.TYPE_CLASS_TEXT;
+import static android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS;
+import static android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD;
 import static android.text.InputType.TYPE_TEXT_VARIATION_NORMAL;
 
 import android.content.Context;
@@ -166,7 +168,8 @@ final class SdlImeController {
             // 仅显式提供区域时更新位置，避免启动器请求覆盖游戏设置的输入框
             mEdit.setLayoutParams(makeParams(x, y, w, h));
         }
-        mEdit.setInputType(inputType);
+        // klavye yazilani duzeltmesin diye sifre tipi (metin gizlenmez)
+        mEdit.setInputType(TYPE_CLASS_TEXT | TYPE_TEXT_VARIATION_VISIBLE_PASSWORD | TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         mEdit.setFocusable(true);
         mEdit.setFocusableInTouchMode(true);
 
