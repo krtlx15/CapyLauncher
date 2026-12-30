@@ -558,8 +558,8 @@ fun FilesScreen(st: AppState, nav: Nav) {
                     if (canAdd) CapyBtn("+ Dosya ekle", primary = true, fontSize = 13) { picker.launch(arrayOf("*/*")) }
                 }
                 if (files.isEmpty()) Text("Burada henüz dosya yok.", color = C.mute, fontSize = 14.sp)
-                LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    items(files, key = { it.name }) { f ->
+                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    for (f in files) androidx.compose.runtime.key(f.name) {
                         val off = f.name.endsWith(".disabled")
                         Row(
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0xFF1C130C)).padding(8.dp),

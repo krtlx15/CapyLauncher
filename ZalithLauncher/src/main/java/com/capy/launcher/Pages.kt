@@ -348,6 +348,17 @@ fun KeyPanel(
                 )
             )
         }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Menülerde görünsün", color = C.cream, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Switch(
+                checked = k.inMenu, onCheckedChange = { onChange(k.copy(menu = it)) },
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = Color(0xFF2A1A08), checkedTrackColor = C.gold,
+                    uncheckedThumbColor = C.mute, uncheckedTrackColor = Color(0xFF3A2A1B),
+                    uncheckedBorderColor = Color(0xFF5A4029)
+                )
+            )
+        }
         Text("Saydamlık: " + (k.alpha * 100).roundToInt() + "%", color = C.cream, fontSize = 12.sp)
         Slider(k.alpha, { onChange(k.copy(alpha = it)) }, valueRange = 0.1f..1f, colors = sc)
         Text("Köşe yarıçapı: " + k.corner.roundToInt() + "%", color = C.cream, fontSize = 12.sp)

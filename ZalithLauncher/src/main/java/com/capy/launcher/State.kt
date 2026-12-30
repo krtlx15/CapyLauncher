@@ -57,8 +57,13 @@ data class KeyDef(
     val corner: Float = 8f,    // koşe yaricapi, yuzde 0-100
     val stroke: Float = 0f,    // vurgu (cerceve) genisligi, yuzde 0-100
     val bg: Int = 0xFF000000.toInt(),     // arka plan rengi (ARGB)
-    val line: Int = 0xFFFFFFFF.toInt()    // cerceve rengi (ARGB)
-)
+    val line: Int = 0xFFFFFFFF.toInt(),   // cerceve rengi (ARGB)
+    val menu: Boolean? = null             // menulerde gorunsun mu; null: atamaya gore
+) {
+    /** Secilmediyse yalnizca klavye, menu, fare ve envanter tuslari menulerde kalir. */
+    val inMenu: Boolean
+        get() = menu ?: mapping.split("|").any { it == "Klavye aç" || it == "Menü" || it == "Fare aç/kapa" || it == "E" || it == "Esc" }
+}
 
 val KEY_GROUPS: List<Pair<String, List<String>>> = listOf(
     "Fare" to listOf("Sol tık", "Sağ tık", "Orta tık", "Scroll yukarı", "Scroll aşağı"),
@@ -398,7 +403,7 @@ class AppState(val ctx: Context, val inGame: Boolean = false) {
                     .put("y", d.y.toDouble()).put("w", d.w.toDouble()).put("h", d.h.toDouble())
                     .put("mapping", d.mapping).put("toggle", d.toggle).put("alpha", d.alpha.toDouble())
                     .put("corner", d.corner.toDouble()).put("stroke", d.stroke.toDouble())
-                    .put("bg", d.bg).put("line", d.line)
+                    .put("bg", d.bg).put("line", d.line).apply { if (d.menu != null) put("menu", d.menu) }
             )
         }
         return k.toString()
@@ -531,7 +536,8 @@ class AppState(val ctx: Context, val inGame: Boolean = false) {
                             o.optString("mapping", ""), o.optBoolean("toggle", false),
                             o.optDouble("alpha", 0.8).toFloat(),
                             o.optDouble("corner", 8.0).toFloat(), o.optDouble("stroke", 0.0).toFloat(),
-                            o.optInt("bg", 0xFF000000.toInt()), o.optInt("line", 0xFFFFFFFF.toInt())
+                            o.optInt("bg", 0xFF000000.toInt()), o.optInt("line", 0xFFFFFFFF.toInt()),
+                            if (o.has("menu")) o.getBoolean("menu") else null
                         )
                     )
                 }

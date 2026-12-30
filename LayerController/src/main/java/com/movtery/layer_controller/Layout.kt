@@ -287,6 +287,7 @@ private fun ControlsRendererLayer(
                         isDark = isDark,
                         visible = (layerVisibility && checkVisibility(isCursorGrabbing, data.visibilityType)) ||
                                 (layer.hide && data.isPressed),
+                        hidden = layer.hide,
                         getOtherWidgets = { emptyList() }, //不需要计算吸附
                         snapThresholdValue = 4.dp,
                         eventHandler = eventHandler

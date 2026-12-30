@@ -18,6 +18,10 @@ import com.movtery.zalithlauncher.setting.GameSettings
 import com.movtery.zalithlauncher.utils.file.shareFile
 import java.io.File
 import java.io.RandomAccessFile
+import java.util.zip.ZipFile
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
 
 /** Acilamayan veya cokmus oyunu ana menude anlatmak icin tutulan kayit. */
 object CapyCrash {
@@ -25,7 +29,8 @@ object CapyCrash {
     private fun failed(context: Context) = File(context.filesDir, "capy_crash.txt")
 
     /** Oyun baslatilirken yazilir, ilk goruntu gelince silinir. */
-    fun started(context: Context, log: File) {
+    fun started(context: Context, log: File, gameDir: File) {
+        File(context.filesDir, "capy_dir.txt").writeText(gameDir.absolutePath)
         failed(context).delete()
         running(context).writeText(log.absolutePath)
     }
@@ -48,7 +53,43 @@ object CapyCrash {
         val problem = find(context) ?: return null
         // acilamayan oyundan sonraki denemede dosyalar kontrol edilip onarilir
         GameSettings.skipGameIntegrityCheck.save(false)
-        return problem
+        val off = disableBroken(context, problem.second)
+        if (off.isEmpty()) return problem
+        return ("Hatalı mod kapatıldı: " + off.joinToString(", ") + "\nTekrar oyna. Geri açmak için Modlar → Kurulu.") to problem.second
+    }
+
+    private val culprits = listOf(
+        Regex("Mod '[^']*' \\(([a-z0-9_-]+)\\) \\S+ (?:requires|is incompatible)"),
+        Regex("Mixin apply for mod ([a-z0-9_-]+) failed"),
+        Regex("provided by '([a-z0-9_-]+)'")
+    )
+
+    /** Logda adi gecen hatali modlarin dosyasini .disabled yapar; kapatilan dosyalari dondurur. */
+    private fun disableBroken(context: Context, log: File): List<String> = try {
+        val text = tail(log)
+        val fatal = listOf(
+            "Crash Report", "Exception in thread", "MixinApplyError", "ModResolutionException",
+            "Incompatible mod", "Could not execute entrypoint", "Game crashed"
+        ).any { it in text }
+        val ids = if (!fatal) emptySet() else culprits.flatMap { r -> r.findAll(text).map { it.groupValues[1] }.toList() }
+            .filterNot { it == "minecraft" || it == "java" || it.startsWith("fabric") }.toSet()
+        val dir = File(File(context.filesDir, "capy_dir.txt").readText(), "mods")
+        dir.listFiles().orEmpty()
+            .filter { it.name.endsWith(".jar", true) && modId(it) in ids }
+            .filter { it.renameTo(File(dir, it.name + ".disabled")) }
+            .map { it.name }
+    } catch (e: Exception) {
+        emptyList()
+    }
+
+    private fun modId(jar: File): String? = try {
+        ZipFile(jar).use { zip ->
+            zip.getEntry("fabric.mod.json")?.let { entry ->
+                JSONObject(zip.getInputStream(entry).bufferedReader().readText()).optString("id")
+            }
+        }
+    } catch (e: Exception) {
+        null
     }
 
     private fun find(context: Context): Pair<String, File>? {
@@ -94,7 +135,7 @@ object CapyCrash {
 fun CrashDialog() {
     val ctx = LocalContext.current
     var problem by remember { mutableStateOf<Pair<String, File>?>(null) }
-    LaunchedEffect(Unit) { problem = CapyCrash.take(ctx) }
+    LaunchedEffect(Unit) { problem = withContext(Dispatchers.IO) { CapyCrash.take(ctx) } }
     val (reason, log) = problem ?: return
     AlertDialog(
         onDismissRequest = { problem = null },

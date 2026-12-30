@@ -23,11 +23,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -84,7 +82,7 @@ fun LogBox(
     onClose: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val scrollState = rememberLazyListState()
+    val scrollState = rememberScrollState()
 
     val logList = remember { mutableStateListOf<LogLine>() }
     val buffer = remember { Collections.synchronizedList(mutableListOf<String>()) }
@@ -152,11 +150,9 @@ fun LogBox(
             launch(Dispatchers.Main) {
                 scrollChannel.value?.consumeAsFlow()?.collect { animated ->
                     runCatching {
-                        val targetIndex = logList.lastIndex
-                        if (targetIndex >= 0 && targetIndex < logList.size) {
-                            if (animated) scrollState.animateScrollToItem(targetIndex)
-                            else scrollState.scrollToItem(targetIndex)
-                        }
+                        androidx.compose.runtime.withFrameNanos { }
+                        if (animated) scrollState.animateScrollTo(scrollState.maxValue)
+                        else scrollState.scrollTo(scrollState.maxValue)
                     }.onFailure {
                         if (it is CancellationException) throw it
                     }
@@ -181,26 +177,21 @@ fun LogBox(
                 color = Color.Black.copy(alpha = 0.5f),
                 contentColor = Color.White
             ) {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    state = scrollState
+                Column(
+                    modifier = Modifier.fillMaxSize().verticalScroll(scrollState)
                 ) {
-                    items(logList, key = { it.id }) { line ->
-                        val textSize = GameSettings.logTextSize.state
-                        val fontSize = remember(textSize) {
-                            TextUnit(textSize.toFloat(), TextUnitType.Sp)
+                    val textSize = GameSettings.logTextSize.state
+                    val fontSize = TextUnit(textSize.toFloat(), TextUnitType.Sp)
+                    val lineHeight = TextUnit(textSize.toFloat() * 1.1f, TextUnitType.Sp)
+                    logList.takeLast(300).forEach { line ->
+                        androidx.compose.runtime.key(line.id) {
+                            Text(
+                                text = line.text,
+                                modifier = Modifier.fillMaxWidth(),
+                                fontSize = fontSize,
+                                lineHeight = lineHeight
+                            )
                         }
-                        val lineHeight = remember(textSize) {
-                            val height = textSize.toFloat() * 1.1f
-                            TextUnit(height, TextUnitType.Sp)
-                        }
-
-                        Text(
-                            text = line.text,
-                            modifier = Modifier.fillParentMaxWidth(),
-                            fontSize = fontSize,
-                            lineHeight = lineHeight
-                        )
                     }
                 }
             }

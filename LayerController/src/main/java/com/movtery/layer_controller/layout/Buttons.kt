@@ -27,6 +27,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -79,6 +80,7 @@ internal fun TextButton(
     screenSize: IntSize,
     isDark: Boolean = isSystemInDarkTheme(),
     visible: Boolean = true,
+    hidden: Boolean = false,
     enableSnap: Boolean = false,
     snapMode: SnapMode = SnapMode.FullScreen,
     localSnapRange: Dp = 50.dp,
@@ -105,6 +107,7 @@ internal fun TextButton(
 
         Box(
             modifier = Modifier
+                .alpha(if (hidden) 0f else 1f)
                 .buttonSize(data, screenSize)
                 .buttonStyle(
                     style = style,

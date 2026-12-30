@@ -35,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -328,12 +329,11 @@ fun ModsScreen(st: AppState, nav: Nav) {
                 ProjectPage(open, kind, inst, mc, loader, canInstall) { project = null }
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    for (t in Kind.values().map { it.label } + INSTALLED_TAB + YOUR_MODS_TAB) {
+                    for (t in Kind.values().map { it.label } + INSTALLED_TAB) {
                         Pill(t, t == tab) { tab = t; category = null }
                     }
                 }
-                if (tab == YOUR_MODS_TAB) YourModsList(st, Modifier.weight(1f).fillMaxWidth())
-                else if (kind == null) InstalledList(st, inst, nav, Modifier.weight(1f).fillMaxWidth())
+                if (kind == null) InstalledList(st, inst, nav, Modifier.weight(1f).fillMaxWidth())
                 else Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     // SOL: filtreler
                     Column(
@@ -369,8 +369,8 @@ fun ModsScreen(st: AppState, nav: Nav) {
                             Text(err ?: "", color = C.bad, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                             CapyBtn("Tekrar dene", fontSize = 12) { retry++ }
                         }
-                        LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            items(results.value, key = { it.id }) { h ->
+                        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            for (h in results.value) key(h.id) {
                                 Row(Modifier.fillMaxWidth().card(14).clickable { project = h }.padding(12.dp)) {
                                     NetIcon(h.icon, 68)
                                     Spacer(Modifier.width(12.dp))
@@ -395,7 +395,7 @@ fun ModsScreen(st: AppState, nav: Nav) {
                                     }
                                 }
                             }
-                            item {
+                            run {
                                 if (loading) Text("Yükleniyor…", color = C.mute, fontSize = 13.sp, modifier = Modifier.padding(8.dp))
                                 else if (err == null && results.value.isEmpty()) Text("Sonuç yok.", color = C.mute, fontSize = 13.sp, modifier = Modifier.padding(8.dp))
                                 else if (more && err == null) CapyBtn("Daha fazla göster", Modifier.fillMaxWidth(), fontSize = 14) { loadMore() }
@@ -474,8 +474,8 @@ private fun ProjectPage(hit: Hit, kind: Kind, inst: File, mc: String, loader: St
             val list = versions
             if (list == null) Text(if (failed) "" else "Yükleniyor…", color = C.mute, fontSize = 13.sp)
             else if (list.isEmpty()) Text("Seçili filtreye uygun dosya yok.", color = C.bad, fontSize = 13.sp)
-            else LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                items(list.take(60)) { v ->
+            else Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (v in list.take(60)) {
                     Row(Modifier.fillMaxWidth().card(12).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(v.number.ifBlank { v.name } + (if (v.type != "release") "  (" + v.type + ")" else ""), color = C.cream, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
@@ -535,8 +535,8 @@ private fun InstalledList(st: AppState, inst: File, nav: Nav, modifier: Modifier
             CapyBtn("Dosyalarım", fontSize = 13) { nav.go("files") }
         }
         Text("${files.size} dosya", color = C.mute, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-        LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            items(files, key = { it.path }) { f ->
+        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            for (f in files) key(f.path) {
                 val on = !f.name.endsWith(".disabled")
                 Row(Modifier.fillMaxWidth().card(12).padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(f.name.removeSuffix(".disabled"), color = if (on) C.cream else C.mute, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))

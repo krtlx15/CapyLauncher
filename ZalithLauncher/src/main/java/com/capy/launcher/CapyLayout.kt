@@ -118,7 +118,7 @@ object CapyLayout {
                 buttonStyle = styleId,
                 textAlignment = TextAlignment.Center,
                 textBold = true,
-                visibilityType = VisibilityType.ALWAYS,
+                visibilityType = if (k.inMenu) VisibilityType.ALWAYS else VisibilityType.IN_GAME,
                 _clickEvents = events,
                 isSwipple = false,
                 isPenetrable = false,

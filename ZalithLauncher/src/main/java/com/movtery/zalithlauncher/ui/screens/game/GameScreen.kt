@@ -597,6 +597,26 @@ fun GameScreen(
     val isGrabbing = remember(cursorMode) {
         cursorMode == CURSOR_DISABLED
     }
+
+    // oyun yuklenirken (Mojang ekrani) tuslar gorunmez
+    var booted by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    val grabbing by androidx.compose.runtime.rememberUpdatedState(isGrabbing)
+    LaunchedEffect(Unit) {
+        var log: java.io.File? = null
+        val begin = System.currentTimeMillis()
+        while (!booted) {
+            kotlinx.coroutines.delay(500)
+            log = log ?: com.capy.launcher.CapyCrash.logFile(context)
+            val loaded = log?.let { file ->
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    val text = com.capy.launcher.CapyCrash.tail(file)
+                    "Sound engine started" in text || "Error starting SoundSystem" in text
+                }
+            } == true
+            if (loaded) kotlinx.coroutines.delay(1500)
+            booted = loaded || grabbing || System.currentTimeMillis() - begin > 360_000
+        }
+    }
     val terracottaViewModel = rememberTerracottaViewModel(
         keyTag = gameHandler.toString() + "_Terracotta",
         gameHandler = gameHandler,
@@ -688,7 +708,7 @@ fun GameScreen(
                 observedLayout = if (showGameInfo || capyEditing) null else viewModel.observableLayout,
                 eventHandler = viewModel.eventHandler,
                 checkOccupiedPointers = { viewModel.occupiedPointers.contains(it) },
-                opacity = { (controlsOpacity.toFloat() / 100f).coerceIn(0f, 1f) },
+                opacity = { if (booted) (controlsOpacity.toFloat() / 100f).coerceIn(0f, 1f) else 0f },
                 markPointerAsMoveOnly = { viewModel.moveOnlyPointers.add(it) },
                 onOccupiedPointer = { viewModel.occupiedPointers.add(it) },
                 onReleasePointer = { viewModel.occupiedPointers.remove(it) },
@@ -809,7 +829,7 @@ fun GameScreen(
                 )
             }
         } else {
-            if (GameUiSettings.showMenuBall.state && !showGameInfo && !capyEditing && viewModel.gameMenuState != MenuState.SHOW) {
+            if (GameUiSettings.showMenuBall.state && booted && !showGameInfo && !capyEditing && viewModel.gameMenuState != MenuState.SHOW) {
                 // ust kenara yapisik kucuk sekme, ekranin sag tarafina dogru
                 CapyMenuButton(Modifier.align(BiasAlignment(0.62f, -1f))) { viewModel.switchMenu() }
             }
