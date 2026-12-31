@@ -54,7 +54,6 @@ import androidx.compose.material3.nonInteractiveScrollbar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -119,7 +118,7 @@ fun OpenFolderLayer(
 
     var internalPath by remember { mutableStateOf<File?>(null) }
     var refreshFiles by remember { mutableStateOf(false) }
-    val files = remember { mutableStateListOf<File>() }
+    var files by remember { mutableStateOf(emptyList<File>()) }
 
     LaunchedEffect(operation) {
         internalPath = when (operation) {
@@ -129,9 +128,9 @@ fun OpenFolderLayer(
     }
 
     LaunchedEffect(internalPath, refreshFiles) {
-        withContext(Dispatchers.IO) {
-            files.clear()
-            val temp = buildList {
+        // liste yalnizca ana is parcaciginda degisir; yoksa cizim sirasinda cokebilir
+        files = withContext(Dispatchers.IO) {
+            buildList {
                 internalPath?.listFiles()?.forEach { file ->
                     add(file)
                 }
@@ -154,7 +153,6 @@ fun OpenFolderLayer(
                     }
                 }
             }
-            files.addAll(temp)
         }
     }
 
