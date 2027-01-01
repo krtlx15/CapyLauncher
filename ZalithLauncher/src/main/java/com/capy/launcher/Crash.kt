@@ -1,8 +1,12 @@
 package com.capy.launcher
 
 import android.app.ActivityManager
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -13,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.movtery.zalithlauncher.setting.GameSettings
 import com.movtery.zalithlauncher.utils.file.shareFile
@@ -131,6 +136,14 @@ object CapyCrash {
     }
 }
 
+/** Pano buyuk metni kabul etmedigi icin logun son kismi kopyalanir. */
+private fun copyLog(context: Context, log: File) {
+    val text = CapyCrash.tail(log).takeLast(100_000)
+    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+    clipboard.setPrimaryClip(ClipData.newPlainText("log", text))
+    toast(context, "Log kopyalandı")
+}
+
 @Composable
 fun CrashDialog() {
     val ctx = LocalContext.current
@@ -148,7 +161,10 @@ fun CrashDialog() {
             }
         },
         confirmButton = {
-            if (log.isFile) CapyBtn("Logu paylaş", primary = true) { shareFile(ctx, log) }
+            if (log.isFile) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CapyBtn("Kopyala") { copyLog(ctx, log) }
+                CapyBtn("Logu paylaş", primary = true) { shareFile(ctx, log) }
+            }
         },
         dismissButton = { CapyBtn("Kapat") { problem = null } }
     )

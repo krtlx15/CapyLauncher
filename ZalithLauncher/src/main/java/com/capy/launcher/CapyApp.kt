@@ -122,8 +122,13 @@ fun CapyApp(st: AppState) {
     if (stack.last() != "splash") CrashDialog()
     BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black)) {
         // tasarim 1000x600: basik telefon ekranlarinda yukseklige gore kucultulur
-        val scale = minOf(maxWidth.value / 1000f, maxHeight.value / 600f).coerceIn(0.4f, 2.5f)
+        // kucuk (dikey) pencerede arayuz yatay kalir: ortaya 1000x600 oraninda yerlestirilir
+        val tall = maxHeight > maxWidth
+        val areaHeight = if (tall) maxWidth * 0.6f else maxHeight
+        val area = if (tall) Modifier.align(Alignment.Center).fillMaxWidth().height(areaHeight) else Modifier.fillMaxSize()
+        val scale = minOf(maxWidth.value / 1000f, areaHeight.value / 600f).coerceIn(0.25f, 2.5f)
         val d0 = LocalDensity.current
+        Box(area) {
         CompositionLocalProvider(LocalDensity provides Density(d0.density * scale, d0.fontScale)) {
         AnimatedContent(
             targetState = stack.last(),
@@ -150,6 +155,7 @@ fun CapyApp(st: AppState) {
                 "newinstance" -> NewInstanceScreen(st, nav)
                 else -> HomeScreen(st, nav)
             }
+        }
         }
         }
     }

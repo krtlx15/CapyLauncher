@@ -47,6 +47,8 @@ import com.movtery.zalithlauncher.game.plugin.renderer.RendererPluginManager
 import com.movtery.zalithlauncher.game.renderer.ConfigurableRenderer
 import com.movtery.zalithlauncher.game.renderer.RendererLaunchConfig
 import com.movtery.zalithlauncher.game.renderer.Renderers
+import com.movtery.zalithlauncher.game.version.installed.utils.isBiggerVer
+import com.movtery.zalithlauncher.game.renderer.renderers.MobileGluesRenderer
 import com.movtery.zalithlauncher.game.renderer.getSfpewLibraryPath
 import com.movtery.zalithlauncher.game.renderer.isSfpewEnabledFor
 import com.movtery.zalithlauncher.game.renderer.prepareRendererLaunchConfig
@@ -111,6 +113,14 @@ class GameLauncher(
         if (!Renderers.isCurrentRendererValid()) {
             val renderer = Renderers.setCurrentRenderer(version.getRenderer())
             version.setRendererInfo(renderer.getRendererName(), renderer is Plugin)
+        }
+
+        // oyun sureci ayri oldugu icin yeni surum kontrolu burada da yapilir
+        val mcVer = version.getVersionInfo()?.minecraftVersion ?: version.getVersionName()
+        val max = Renderers.getCurrentRenderer().getMaxMCVersion()
+        if (max != null && mcVer.isBiggerVer(max)) {
+            val renderer = Renderers.setCurrentRenderer(MobileGluesRenderer.getUniqueIdentifier())
+            version.setRendererInfo(renderer.getRendererName(), false)
         }
 
         configuredRenderer = withContext(Dispatchers.IO) {

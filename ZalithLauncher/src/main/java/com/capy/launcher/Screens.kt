@@ -193,7 +193,7 @@ private fun runtimeOptions(first: String): List<Pair<String, String>> =
 
 /** Yalnizca ise yarayan motorlar, yaninda hangi surumler icin oldugu. */
 private val RENDERER_NAMES = linkedMapOf(
-    "acaf8100-bbaf-4d68-b30d-38bf42fcd640" to "MobileGlues  ·  1.17 - 26.3",
+    "acaf8100-bbaf-4d68-b30d-38bf42fcd640" to "MobileGlues  ·  1.17 ve üstü",
     "e7b90ed6-e518-4d4e-93dc-5c7133cd5b31" to "Krypton  ·  1.0 - 26.2",
     "8b52d82d-8f6d-4d3a-a767-dc93f8b72fc7" to "GL4ES  ·  1.0 - 1.21.4"
 )

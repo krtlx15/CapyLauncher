@@ -37,6 +37,7 @@ import com.movtery.zalithlauncher.game.account.refreshMicrosoft
 import com.movtery.zalithlauncher.game.download.game.GameLibDownloader
 import com.movtery.zalithlauncher.game.renderer.RendererInterface
 import com.movtery.zalithlauncher.game.renderer.Renderers
+import com.movtery.zalithlauncher.game.renderer.renderers.MobileGluesRenderer
 import com.movtery.zalithlauncher.game.renderer.detectFpeEmulatorMods
 import com.movtery.zalithlauncher.game.renderer.isSfpewConfiguredFor
 import com.movtery.zalithlauncher.game.renderer.loadRenderer
@@ -371,6 +372,13 @@ class GameLaunchFlow(scope: CoroutineScope) {
                 (loaded.sfpewLayerEnabled ?: isSfpewConfiguredFor(renderer, version))
         val unsupportedMin = loaded.getMinMCVersion()?.let { !fpeProvided && mcVer.isLowerVer(it) } ?: false
         val unsupportedMax = loaded.getMaxMCVersion()?.let { mcVer.isBiggerVer(it) } ?: false
+
+        // secili motor surum icin eskiyse oyun MobileGlues ile acilir
+        val newer = MobileGluesRenderer.getUniqueIdentifier()
+        if (unsupportedMax && renderer.getUniqueIdentifier() != newer) {
+            Renderers.setCurrentRenderer(newer)
+            return
+        }
 
         if ((unsupportedMin || unsupportedMax) && !onRendererUnsupported(renderer, version)) {
             throw LaunchRendererDeclined()

@@ -613,7 +613,8 @@ fun GameScreen(
                     "Sound engine started" in text || "Error starting SoundSystem" in text
                 }
             } == true
-            if (loaded) kotlinx.coroutines.delay(1500)
+            // ses motoru Mojang ekrani kapanmadan birkac saniye once acilir
+            if (loaded) kotlinx.coroutines.delay(4500)
             booted = loaded || grabbing || System.currentTimeMillis() - begin > 360_000
         }
     }
