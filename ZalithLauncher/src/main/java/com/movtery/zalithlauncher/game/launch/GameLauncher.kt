@@ -154,7 +154,7 @@ class GameLauncher(
             .setInheriting()
             .build()
 
-        com.capy.launcher.PinnedServer.keep(activity, version.getGameDir(), version.getVersionInfo()?.minecraftVersion.orEmpty())
+        com.capy.launcher.PinnedServer.keep(version.getGameDir())
         com.capy.launcher.CapyCrash.started(activity, getLogFile(), version.getGameDir())
         spearArgument = com.capy.launcher.Spear.jvmArgument(activity, version)
 
