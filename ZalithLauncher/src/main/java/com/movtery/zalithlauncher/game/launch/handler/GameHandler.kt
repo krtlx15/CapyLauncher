@@ -145,6 +145,8 @@ class GameHandler(
                 set("cutoutLeaves", "false")
                 set("improvedTransparency", "false")
                 set("simulationDistance", "5")
+                set("mipmapLevels", "0")
+                set("entityDistanceScaling", "50")
             }
 
             loadLanguage(version.getVersionInfo()!!.minecraftVersion)

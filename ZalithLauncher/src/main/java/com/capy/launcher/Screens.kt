@@ -34,6 +34,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
@@ -84,6 +85,14 @@ import kotlinx.coroutines.withContext
 
 // ---------------- ORTAK PARCALAR ----------------
 
+private val TAB_ICONS = mapOf(
+    "Görüntü" to androidx.compose.material.icons.Icons.Filled.Palette,
+    "Performans ve Java" to androidx.compose.material.icons.Icons.Filled.Speed,
+    "Kontroller" to androidx.compose.material.icons.Icons.Filled.SportsEsports,
+    "JAR çalıştır" to androidx.compose.material.icons.Icons.Filled.PlayArrow,
+    "Launcher" to androidx.compose.material.icons.Icons.Filled.Tune
+)
+
 @Composable
 fun SideTabs(tabs: List<String>, selected: String, onPick: (String) -> Unit) {
     Column(
@@ -92,12 +101,18 @@ fun SideTabs(tabs: List<String>, selected: String, onPick: (String) -> Unit) {
     ) {
         for (t in tabs) {
             val on = t == selected
-            Text(
-                t, color = if (on) C.gold2 else C.cream, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
                     .background(if (on) C.gold.copy(alpha = 0.16f) else Color.Transparent)
                     .clickable { onPick(t) }.padding(horizontal = 12.dp, vertical = 12.dp)
-            )
+            ) {
+                TAB_ICONS[t]?.let {
+                    Icon(it, null, tint = if (on) C.gold2 else C.mute, modifier = Modifier.size(18.dp))
+                }
+                Text(t, color = if (on) C.gold2 else C.cream, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            }
         }
     }
 }

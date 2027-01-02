@@ -120,10 +120,11 @@ fun CapyApp(st: AppState) {
     }
     BackHandler(enabled = stack.size > 1) { nav.back() }
     if (stack.last() != "splash") CrashDialog()
-    BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black)) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xFF140D08))) {
         // tasarim 1000x600: basik telefon ekranlarinda yukseklige gore kucultulur
-        // kucuk (dikey) pencerede arayuz yatay kalir: ortaya 1000x600 oraninda yerlestirilir
+        // kucuk (dikey) pencerede arayuz yatay kalir: ortaya 1000x600 oraninda yerlestirilir, bos kalan ust/alt kisim duz siyah degil sahne goruntusuyle doldurulur
         val tall = maxHeight > maxWidth
+        if (tall) SceneBg(0.35f, 1)
         val areaHeight = if (tall) maxWidth * 0.6f else maxHeight
         val area = if (tall) Modifier.align(Alignment.Center).fillMaxWidth().height(areaHeight) else Modifier.fillMaxSize()
         val scale = minOf(maxWidth.value / 1000f, areaHeight.value / 600f).coerceIn(0.25f, 2.5f)

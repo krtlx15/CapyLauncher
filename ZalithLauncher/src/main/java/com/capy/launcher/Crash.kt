@@ -58,10 +58,19 @@ object CapyCrash {
         val problem = find(context) ?: return null
         // acilamayan oyundan sonraki denemede dosyalar kontrol edilip onarilir
         GameSettings.skipGameIntegrityCheck.save(false)
+        // internet kesilince olusan cokmeler bir mod hatasi degildir: hicbir mod kapatilmasin
+        if (isNetworkIssue(problem.second)) return "İnternet bağlantısı koptuğu için oyun kapandı." to problem.second
         val off = disableBroken(context, problem.second)
         if (off.isEmpty()) return problem
         return ("Hatalı mod kapatıldı: " + off.joinToString(", ") + "\nTekrar oyna. Geri açmak için Modlar → Kurulu.") to problem.second
     }
+
+    private val networkIssues = listOf(
+        "UnknownHostException", "ConnectException", "SocketTimeoutException", "NoRouteToHostException",
+        "Network is unreachable", "SocketException", "EOFException: Connection"
+    )
+
+    private fun isNetworkIssue(log: File): Boolean = networkIssues.any { it in tail(log) }
 
     private val culprits = listOf(
         Regex("Mod '[^']*' \\(([a-z0-9_-]+)\\) \\S+ (?:requires|is incompatible)"),
