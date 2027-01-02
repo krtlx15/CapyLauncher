@@ -86,11 +86,11 @@ import kotlinx.coroutines.withContext
 // ---------------- ORTAK PARCALAR ----------------
 
 private val TAB_ICONS = mapOf(
-    "Görüntü" to androidx.compose.material.icons.Icons.Filled.Palette,
+    "Görüntü" to androidx.compose.material.icons.Icons.Filled.Visibility,
     "Performans ve Java" to androidx.compose.material.icons.Icons.Filled.Speed,
-    "Kontroller" to androidx.compose.material.icons.Icons.Filled.SportsEsports,
+    "Kontroller" to androidx.compose.material.icons.Icons.Filled.Gamepad,
     "JAR çalıştır" to androidx.compose.material.icons.Icons.Filled.PlayArrow,
-    "Launcher" to androidx.compose.material.icons.Icons.Filled.Tune
+    "Launcher" to androidx.compose.material.icons.Icons.Filled.Settings
 )
 
 @Composable
