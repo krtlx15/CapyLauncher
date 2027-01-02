@@ -211,7 +211,7 @@ fun KeyEditDialog(k: KeyDef, onDone: (KeyDef) -> Unit, onCancel: () -> Unit) {
                     }
                 }
                 Text("Saydamlık: " + (alpha * 100).roundToInt() + "%", color = C.cream, fontSize = 13.sp)
-                Slider(alpha, { alpha = it }, valueRange = 0.1f..1f, colors = sc)
+                Slider(alpha, { alpha = it }, valueRange = 0f..1f, colors = sc)
             }
         },
         confirmButton = {
@@ -360,7 +360,7 @@ fun KeyPanel(
             )
         }
         Text("Saydamlık: " + (k.alpha * 100).roundToInt() + "%", color = C.cream, fontSize = 12.sp)
-        Slider(k.alpha, { onChange(k.copy(alpha = it)) }, valueRange = 0.1f..1f, colors = sc)
+        Slider(k.alpha, { onChange(k.copy(alpha = it)) }, valueRange = 0f..1f, colors = sc)
         Text("Köşe yarıçapı: " + k.corner.roundToInt() + "%", color = C.cream, fontSize = 12.sp)
         Slider(k.corner, { onChange(k.copy(corner = it)) }, valueRange = 0f..100f, colors = sc)
         Text("Vurgu genişliği: " + k.stroke.roundToInt() + "%", color = C.cream, fontSize = 12.sp)

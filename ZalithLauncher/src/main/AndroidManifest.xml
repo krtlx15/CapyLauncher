@@ -39,7 +39,7 @@
         android:isGame="true"
         android:allowBackup="true"
         android:hasFragileUserData="true"
-        android:resizeableActivity="true"
+        android:resizeableActivity="false"
         android:usesCleartextTraffic="true"
         android:preserveLegacyExternalStorage="true"
         android:requestLegacyExternalStorage="true"
